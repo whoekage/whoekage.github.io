@@ -214,14 +214,13 @@ pre code {
 table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.89rem;
+  font-size: 0.87rem;
 }
 
 th, td {
-  padding: 9px 12px;
+  padding: 8px 10px;
   text-align: left;
   border-bottom: 1px solid var(--border);
-  white-space: nowrap;
 }
 
 tr:last-child td { border-bottom: none; }
@@ -235,6 +234,7 @@ th {
 td.num, th.num {
   text-align: right;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .callout {
@@ -269,6 +269,11 @@ figure.chart figcaption {
   font-size: 0.86rem;
   color: #4b5563;
   line-height: 1.45;
+}
+
+figure.chart figcaption code {
+  background: #f3f4f6;
+  color: #111827;
 }
 
 footer.site-footer {

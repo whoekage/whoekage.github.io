@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Phail Sharq (@whoekage) — ML Systems &amp; Single-GPU Research Notes</title>
+  <meta name="description" content="Independent research notes on MoE quantization, custom CUDA kernels for llama.cpp, on-policy RL, and formal verification in Lean 4 on a single RTX 4090." />
+  <link rel="stylesheet" href="assets/style.css" />
+  <script>
+    (function () {
+      const saved = localStorage.getItem("theme");
+      if (saved) document.documentElement.setAttribute("data-theme", saved);
+      else if (window.matchMedia("(prefers-color-scheme: dark)").matches)
+        document.documentElement.setAttribute("data-theme", "dark");
+    })();
+    function toggleTheme() {
+      const cur = document.documentElement.getAttribute("data-theme");
+      const next = cur === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      localStorage.setItem("theme", next);
+    }
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="site-brand" href="index.html">Phail Sharq <span>@whoekage</span></a>
+      <nav class="site-nav">
+        <a href="index.html" class="active">Notes</a>
+        <a href="about.html">About</a>
+        <a href="https://github.com/whoekage" target="_blank" rel="noopener">GitHub</a>
+        <button class="theme-btn" type="button" onclick="toggleTheme()">Theme</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <h1>Research Notes</h1>
+    <p class="lead">
+      Independent ML systems research from a single 24 GiB RTX 4090: custom vector-quantization CUDA kernels for <code>llama.cpp</code>,
+      long-context MoE inference, verifiable coding RL, and Lean 4 proofs.
+    </p>
+
+    <ul class="post-list">
+      <li class="post-item">
+        <span class="post-date">2026-12-14</span>
+        <a class="post-title" href="posts/single-4090-vq4-moe-95k.html">
+          Squeezing a 26B MoE Reasoning Agent into 10.4 GB &amp; 95K Context on a Single RTX 4090
+        </a>
+        <p class="post-excerpt">
+          Custom 2.5–3.75 bpw VQ4 CUDA kernels (<code>MMVQ</code> + <code>MMQ</code>), a 74-line <code>LLAMA_GRAPH_SLOTS=1</code>
+          patch that unlocks +25.6% faster decode at 95K context, Lean 4 bit-packing proofs, and why early quantized reasoning models
+          fail on code due to on-policy stopping-hazard drift (&Delta; &approx; &minus;0.35 nats).
+        </p>
+        <div class="tags">
+          <span class="tag">llama.cpp</span>
+          <span class="tag">cuda</span>
+          <span class="tag">vq4</span>
+          <span class="tag">moe</span>
+          <span class="tag">lean4</span>
+          <span class="tag">rl</span>
+        </div>
+      </li>
+    </ul>
+
+    <div class="callout">
+      <strong>Upcoming notes in this series:</strong>
+      <ul style="margin-top:8px; margin-bottom:0;">
+        <li><strong>Post #2:</strong> Open-sourcing our Docker-sandboxed coding/agent eval suite (<code>dev/test/sealed</code>) &amp; why early on-policy RL beat SFT by +12 pp mostly via token budgeting.</li>
+        <li><strong>Post #3:</strong> 84 Lean 4 theorems + 12 pre-registered experiments on Shared KV-Banks for looped transformers (plus native C++ MoE/Engram X-Ray traces).</li>
+      </ul>
+    </div>
+  </main>
+
+  <footer class="wrap site-footer">
+    <span>&copy; 2026 Phail Sharq (<a href="https://github.com/whoekage">@whoekage</a>)</span>
+    <span><a href="about.html">About &amp; Compute Grants</a> &middot; <a href="https://github.com/whoekage">GitHub</a></span>
+  </footer>
+</body>
+</html>

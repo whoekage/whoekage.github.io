@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Squeezing a 26B MoE Reasoning Agent into 10.4 GB &amp; 95K Context on a Single RTX 4090 — Phail Sharq</title>
+  <meta name="description" content="Custom VQ4 CUDA kernels in llama.cpp, a 74-line speculative-decoding graph cache, 93 Lean 4 proofs, and why quantized reasoning models fail on code." />
+  <link rel="stylesheet" href="../assets/style.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"
+          onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]});"></script>
+  <script>
+    (function () {
+      const saved = localStorage.getItem("theme");
+      if (saved) document.documentElement.setAttribute("data-theme", saved);
+      else if (window.matchMedia("(prefers-color-scheme: dark)").matches)
+        document.documentElement.setAttribute("data-theme", "dark");
+    })();
+    function toggleTheme() {
+      const cur = document.documentElement.getAttribute("data-theme");
+      const next = cur === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      localStorage.setItem("theme", next);
+    }
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="site-brand" href="../index.html">Phail Sharq <span>@whoekage</span></a>
+      <nav class="site-nav">
+        <a href="../index.html" class="active">Notes</a>
+        <a href="../about.html">About</a>
+        <a href="https://github.com/whoekage" target="_blank" rel="noopener">GitHub</a>
+        <button class="theme-btn" type="button" onclick="toggleTheme()">Theme</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <article>
+      <h1>Squeezing a 26B MoE Reasoning Agent into 10.4 GB &amp; 95K Context on a Single RTX 4090</h1>
+      <p class="meta">
+        2026-12-14 &middot; Phail Sharq (<a href="https://github.com/whoekage">@whoekage</a>) &middot; ~10 min read
+      </p>
+      <p class="lead">
+        Custom <code>VQ4</code> CUDA kernels in <code>llama.cpp</code>, a 74-line speculative-decoding graph cache,
+        Lean 4 bit-packing proofs, and why early quantized reasoning models actually fail on code.
+      </p>
+
+      <h2>TL;DR</h2>
+      <p>
+        If you try to run a strong 26B&ndash;35B MoE coding/reasoning agent locally on a single 24 GiB RTX 4090
+        (<code>24,564 MiB</code>) at real agentic context lengths (<strong>95K&ndash;131K tokens</strong>), standard
+        <code>Q4_K_M</code> backs you into a corner: the weights alone consume ~17.6&ndash;19.4 GB, leaving almost no
+        headroom for KV cache, draft models, or CUDA graph buffers. Push context to 95K with fast speculative decoding
+        enabled, and you hit <code>cudaMalloc failed</code>.
+      </p>
+      <p>
+        Over three weeks on a single RTX 4090, I built a full-stack compression and runtime pipeline from scratch:
+      </p>
+      <ul>
+        <li><strong>Custom 2.5&ndash;3.75 bpw vector-quantization (<code>VQ4_8</code>, <code>VQ4_10</code>, <code>VQ4_12</code>, <code>VQ4_15</code>) CPU &amp; CUDA (<code>MMVQ</code> + <code>MMQ</code>) kernels</strong> inside <code>llama.cpp</code>, with the 120-bit <code>VQ4_15</code> packing and rounding bounds formally verified in <strong>Lean 4</strong>.</li>
+        <li><strong>A 74-line <code>llama.cpp</code> patch (<code>LLAMA_GRAPH_SLOTS=1</code>)</strong> that caches CUDA graphs across variable speculative-decoding verification batch sizes, eliminating ~3.5 ms/step of graph rebuild overhead.</li>
+        <li><strong>Native PyTorch LoRA + offline <code>Q8_0</code> merging</strong> over packed VQ weights, followed by Hard-Frontier online RL and 1-turn execution-verified self-repair (0% runtime speed penalty).</li>
+      </ul>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Model</th>
+              <th class="num">GPU Weights</th>
+              <th class="num">VRAM @ 95K&ndash;131K</th>
+              <th class="num">Decode Speed</th>
+              <th class="num">HumanEval+</th>
+              <th class="num">AIME 24 / 25</th>
+              <th class="num">GPQA</th>
+              <th class="num">Blind <code>gym test</code></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>26B MoE <code>Q4_K_M</code> baseline</td>
+              <td class="num">17.56 GB</td>
+              <td class="num"><strong>OOM</strong> @ 95K (slots=1)<br/>21,975 MiB (slots=0)</td>
+              <td class="num">88.4 tok/s @ 95K<br/>(138 short)</td>
+              <td class="num">&mdash;</td>
+              <td class="num">&mdash;</td>
+              <td class="num">&mdash;</td>
+              <td class="num">&mdash;</td>
+            </tr>
+            <tr>
+              <td><strong>Our 26B MoE <code>VQ4</code> + RL (<code>rlhard2</code>)</strong></td>
+              <td class="num"><strong>10.42 GB</strong><br/>(9.70 GiB, &minus;41%)</td>
+              <td class="num"><strong>16,492 MiB</strong> @ 95K<br/>(16.1 GiB, +7.9 GiB free)</td>
+              <td class="num"><strong>111.0 tok/s @ 95K</strong><br/>(145&ndash;158 short)</td>
+              <td class="num"><strong>94.5%</strong><br/>(155/164)</td>
+              <td class="num"><strong>86.7% / 70.0%</strong></td>
+              <td class="num"><strong>70.2%</strong><br/>(139/198)</td>
+              <td class="num"><strong>92.4%</strong><br/>(158/171)</td>
+            </tr>
+            <tr>
+              <td>Qwen4-35B-A3B <code>UD-Q3_K_XL</code></td>
+              <td class="num">19.36 GB<br/>(+11.5 GB RAM)</td>
+              <td class="num">22,160 MiB @ 131K</td>
+              <td class="num">199.9 tok/s (MTP)</td>
+              <td class="num">&mdash;</td>
+              <td class="num">&mdash;</td>
+              <td class="num">&mdash;</td>
+              <td class="num">&mdash;</td>
+            </tr>
+            <tr>
+              <td><strong>Our Qwen4-35B-A3B <code>VQ4</code></strong> <em>(0 C++ edits)</em></td>
+              <td class="num"><strong>14.35 GB</strong><br/>(13.37 GiB, &minus;5.0 GB)</td>
+              <td class="num"><strong>17,411 MiB</strong> @ 131K<br/>(17.0 GiB, +7.0 GiB free)</td>
+              <td class="num"><strong>195&ndash;206 tok/s</strong><br/>@ 131K (MTP)</td>
+              <td class="num">86.6%<br/>(142/164)</td>
+              <td class="num">83.3% / 66.7%</td>
+              <td class="num"><strong>77.8%</strong><br/>(154/198)</td>
+              <td class="num">87.7%<br/>(fix/http 100%)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p class="meta">
+        Code, <code>llama.cpp</code> patches, Lean 4 proofs &amp; eval scripts:
+        <a href="https://github.com/whoekage/single-gpu-moe">github.com/whoekage/single-gpu-moe</a>
+      </p>
+
+      <p>Along the way, three findings mattered far more than the headline file size:</p>
+      <ol>
+        <li><strong>Single-layer MSE is a misleading compass:</strong> a single block with 46.2% MoE output error barely moves logits, yet 24 blocks compound linearly; meanwhile, &ldquo;rare expert pruning&rdquo; calibrated on English WikiText silently destroys code and Russian.</li>
+        <li><strong>Early compressed reasoning models didn&rsquo;t lose Python syntax &mdash; they forgot to stop thinking.</strong> Failures came from an <em>on-policy</em> state drift in the stopping hazard ($\Delta \approx -0.35$ nats), which vanishes completely under teacher forcing.</li>
+        <li><strong>Compression unlocks speed indirectly.</strong> Caching CUDA graphs for speculative decoding adds ~2.5&ndash;3 GiB of compute scratch buffers at 95K &mdash; OOMing <code>Q4_K_M</code>, while fitting easily once weights drop to 10.42 GB, making the compressed model <strong>25.6% faster at 95K context</strong>.</li>
+      </ol>
+
+      <h2>1. Why Layer-Wise MSE Lies (and How Bits Actually Matter in MoE)</h2>
+      <p>
+        When I started compressing the 26B looped MoE model (24 physical blocks, with blocks <code>6&ndash;17</code>
+        executed three times for 48 effective passes; 128 routed experts per block), I tried the textbook approach first:
+        capture real activations on Block 7 and optimize a 1-bit low-rank codec per expert.
+      </p>
+      <p>
+        It hit the information-theoretic wall almost immediately (<code>0.562</code> relative MoE output error after
+        3,000 optimization steps per 8-expert group, worse than uncalibrated 2-bit uniform rounding at <code>0.462</code>).
+        Yet when I exported <strong>all 128 experts of Block 7 in crude 2-bit</strong> (46.2% output error!) into a live
+        GGUF and measured full-model logits against <code>Q4_K_M</code> across held-out English, code, and Russian windows,
+        the full model barely flinched (<code>KL = 0.0063</code>, <code>top-1 = 96.4%</code>).
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Quantized Blocks</th>
+              <th class="num">Gate/Up &amp; Down Bits</th>
+              <th class="num">Mean KL</th>
+              <th class="num">Top-1 Match</th>
+              <th class="num">Perplexity</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Reference noise floor (batch 64 vs 32)</td><td class="num">&mdash;</td><td class="num">0.0038</td><td class="num">97.5%</td><td class="num">5.335</td></tr>
+            <tr><td>Block 7 only (2-bit uniform, 46.2% MoE err)</td><td class="num">2 / 2</td><td class="num">0.0063 <em>(3-win)</em></td><td class="num">96.4%</td><td class="num">4.518 <em>(ref 4.489)</em></td></tr>
+            <tr><td>Blocks 0&ndash;5</td><td class="num">3 / 3</td><td class="num">0.0162</td><td class="num">95.1%</td><td class="num">5.398</td></tr>
+            <tr><td>Blocks 6&ndash;17 <em>(looped &times;3)</em></td><td class="num">3 / 3</td><td class="num">0.0322</td><td class="num">92.9%</td><td class="num">5.462</td></tr>
+            <tr><td>Blocks 18&ndash;23</td><td class="num">3 / 3</td><td class="num">0.0161</td><td class="num">96.0%</td><td class="num">5.406</td></tr>
+            <tr><td><strong>All 24 blocks</strong></td><td class="num"><strong>3 / 3</strong></td><td class="num"><strong>0.0569</strong></td><td class="num"><strong>91.2%</strong></td><td class="num"><strong>5.589</strong></td></tr>
+            <tr><td><strong>All 24 blocks</strong></td><td class="num"><strong>2 / 2</strong></td><td class="num"><strong>0.2533</strong></td><td class="num"><strong>80.5%</strong></td><td class="num"><strong>6.651</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>Two crisp empirical laws came directly out of this sweep:</p>
+      <ul>
+        <li><strong>Exact 3-bit KL additivity:</strong> subtracting the <code>0.0038</code> batch-noise floor, the three block groups sum to <code>0.0124 + 0.0284 + 0.0123 = 0.0531</code> &mdash; matching the full-model excess KL (<code>0.0569 &minus; 0.0038 = 0.0531</code>) to four decimal places. Cross-terms $\delta_a^\top F_{ab} \delta_b$ average to zero until 2-bit super-linear blowup ($D &gt; 0.12$).</li>
+        <li><strong>Square-root top-1 law:</strong> across 17 full checkpoints, $$\text{Top-1 Disagreement} \approx c \sqrt{\mathrm{KL}}$$ with $c = 0.30$ (code), $0.40$ (Russian), and $0.415$ (English). Reaching $\ge 95\%$ top-1 match in English requires $\mathrm{KL} \le 0.0145$.</li>
+      </ul>
+
+      <h3>The &ldquo;Rare Expert Pruning&rdquo; Trap</h3>
+      <p>
+        I also tested masking the least-used experts via router bias (<code>exp_probs_b.bias = -1e9</code>). On the
+        first 650K characters of my calibration file, 44% of experts (1,351 / 3,072) received less than 1/256 of traffic.
+        Masking 16/128 experts looked great on English WikiText (<code>KL = 0.013</code>) &mdash; while quietly
+        demolishing code (<code>0.178</code>) and Russian (<code>0.183</code>). The first 650K slice happened to be pure
+        English WikiText; experts &ldquo;dead&rdquo; on English prose were actively serving code and non-English tokens.
+      </p>
+
+      <figure class="chart">
+        <img src="../assets/charts/chart1_sensitivity_pruning.svg" alt="KL additivity across MoE block groups and domain collapse under English-calibrated expert pruning" />
+        <figcaption><strong>Figure 1.</strong> Left: block-group excess KL is strictly additive at 3 bits (sum <code>0.0531</code> vs measured <code>0.0531</code>) before blowing up super-linearly at 2 bits. Right: masking experts that appear rare on English WikiText leaves WikiText intact while collapsing code and Russian.</figcaption>
+      </figure>
+
+      <p>That killed na&iuml;ve pruning and fixed our <strong>Cognition-First bit-allocation rule</strong>:</p>
+      <ul>
+        <li><strong>Keep the cognitive core untouched in <code>Q8_0/Q6_K</code>:</strong> Attention, SSM (<code>GatedDeltaNet</code>), shared experts, routers, loop controllers, embeddings, and MTP heads.</li>
+        <li><strong>Give <code>down_exps</code> extra bits over <code>gate_up_exps</code>:</strong> <code>down</code> is 1/3 of expert parameters but causes roughly half the output error (isotropic input, ~2&times; sensitivity per weight).</li>
+        <li><strong>Vector-quantize the routed MoE experts</strong>, where &gt;90% of model bytes live.</li>
+      </ul>
+
+      <h2>2. Custom VQ4 Kernels in <code>llama.cpp</code> &mdash; Verified Bit-for-Bit and in Lean 4</h2>
+      <p>
+        After per-row normalization, MoE expert weight vectors behave almost like i.i.d. Gaussians: a k-means codebook
+        trained on Gaussian noise matched a weight-specific learned codebook. That let me compile compact shared codebooks
+        directly into <code>llama.cpp</code> across 5 types (CPU + CUDA <code>MMVQ</code> decode + <code>MMQ</code>
+        batched/prefill kernels, 8 commits, 44 files):
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Type</th><th>Packing</th><th class="num">Effective bpw</th><th>Codebook</th><th>Role</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>VQ4_8</code></td><td>4 weights / 8-bit idx</td><td class="num">2.00 (+scale)</td><td><code>4 &times; 256</code></td><td>Ultra-compact probes</td></tr>
+            <tr><td><code>VQ4_10</code></td><td>4 weights / 10-bit idx</td><td class="num">2.50 (+scale)</td><td><code>4 &times; 1024</code></td><td>Less sensitive <code>gate_up_exps</code></td></tr>
+            <tr><td><code>VQ4_12</code></td><td>4 weights / 12-bit idx</td><td class="num">3.00 (+scale)</td><td><code>4 &times; 4096</code></td><td><code>down_exps</code> &amp; sensitive loop/edge blocks</td></tr>
+            <tr><td><code>VQ4_15</code></td><td>4 weights / 15-bit idx</td><td class="num">3.75 (+scale)</td><td><code>4 &times; 32768</code></td><td>Near-lossless 12.6 GB tier (<code>KL &le; 0.0135</code>)</td></tr>
+            <tr><td><code>VQ8_12</code></td><td>8 weights / 12-bit idx</td><td class="num">1.50 (+scale)</td><td><code>8 &times; 4096</code></td><td>Sub-2-bit stress tests</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>
+        Odd bit-widths (10-, 12-, and 15-bit packed indices) inside hand-written CUDA tile loaders are a magnet for
+        silent off-by-one bit shifts that still generate fluent text while tanking coding accuracy. I guarded the kernels
+        with (1) a differential CPU-vs-CUDA verifier (<code>tools/littlebit/lb-vdot.cpp</code>: 0 bit diffs on CPU,
+        <code>&lt; 1e-6</code> on CUDA across batch sizes 1&ndash;8), and (2) formal proofs in <strong>Lean 4 + Mathlib</strong>
+        (<a href="https://github.com/whoekage/single-gpu-moe/blob/main/proofs/Proofs/VQ15.lean"><code>proofs/Proofs/VQ15.lean</code></a>)
+        covering exact 120-bit round-trip packing, scale folding, rounding error, and no-clip bounds:
+      </p>
+
+<pre><code>/-- the block of 8 indices, index `j` in bits `15 j .. 15 j + 14` -/
+def pack (a : Fin 8 → ℕ) : ℕ :=
+  a 0 + 2 ^ 15 * a 1 + 2 ^ 30 * a 2 + 2 ^ 45 * a 3 + 2 ^ 60 * a 4 + 2 ^ 75 * a 5 + 2 ^ 90 * a 6 + 2 ^ 105 * a 7
+
+/-- index `j` read back from the block -/
+def unpack (b : ℕ) (j : Fin 8) : ℕ := b / 2 ^ (15 * j.val) % 2 ^ 15
+
+theorem pack_unpack (a : Fin 8 → ℕ) (h : ∀ j, a j &lt; 2 ^ 15) (j : Fin 8) : unpack (pack a) j = a j := by
+  have h0 := h 0; have h1 := h 1; have h2 := h 2; have h3 := h 3
+  have h4 := h 4; have h5 := h 5; have h6 := h 6; have h7 := h 7
+  unfold unpack pack
+  fin_cases j &lt;;&gt; norm_num at * &lt;;&gt; omega</code></pre>
+
+      <h3>Cross-Architecture Transfer: Zero C++ Edits on Qwen4-35B-A3B</h3>
+      <p>
+        Running the exact same <code>VQ4_12</code> / <code>VQ4_10</code> compressor on <strong>Qwen4-35B-A3B</strong>
+        (120 routed MoE tensors across 40 layers; keeping <code>GatedDeltaNet</code>, Attention, shared experts,
+        <code>blk.40</code> MTP, and the 11.52 GB CPU-RAM Engram shard untouched) worked on the first boot with
+        <strong>zero C++ edits</strong>: GPU shard <code>19.36 &rarr; 14.35 GB</code>, <code>17,411 MiB</code> VRAM at
+        131K (<code>+7.0 GiB</code> free), <strong>195.1 tok/s median (206.3 max)</strong> with MTP, and
+        <strong>77.8% GPQA Diamond</strong>.
+      </p>
+      <p>
+        <strong>Honest failure note:</strong> paired McNemar testing against the source <code>UD-Q3_K_XL</code> revealed
+        a real drop on coding functions (<code>func</code>: <code>63.3%</code> vs <code>76.7%</code>, <code>p = 0.0078</code>;
+        overall <code>gym dev</code>: <code>83.6%</code> vs <code>89.5%</code>, <code>p = 0.0129</code>). The culprit was
+        aggressive <code>VQ4_10</code> (<code>rel_err 0.052</code>) on middle layers <code>4&ndash;35</code> &mdash;
+        confirming our sensitivity rule and pointing straight to <code>--mode all12</code> (~15.2 GB, still +6.1 GiB free at 131K).
+      </p>
+
+      <h2>3. The Profiler Surprise: <code>LLAMA_GRAPH_SLOTS=1</code> and the 95K VRAM Trade-Off</h2>
+      <p>
+        With <code>VQ4</code> decoding at 107 tok/s raw, I turned on confidence-gated DFlash2 speculative decoding
+        (<code>--spec-draft-p-min 0.4</code>) &mdash; and decode got <em>slower</em> than fixed-length drafting.
+        Toggling <code>LLAMA_GRAPH_REUSE_DISABLE=1</code> exposed why in 30 seconds: confidence gating changes the
+        verification batch size <code>b</code> every step (<code>1..8</code>), which invalidated <code>llama.cpp</code>&rsquo;s
+        single cached compute graph on every decode step &mdash; wasting <strong>~3.5 ms out of every 20 ms step</strong>
+        (throughput with CUDA graphs on vs off was identical: <code>186.0</code> vs <code>185.2 tok/s</code>).
+      </p>
+      <p>
+        A 74-line patch (<a href="https://github.com/whoekage/single-gpu-moe/blob/main/patches/0001-llama-graph-slots.patch"><code>0001-llama-graph-slots.patch</code></a>)
+        adds opt-in <code>LLAMA_GRAPH_SLOTS=1</code>: one cached <code>ggml_backend_sched</code> + graph slot per batch
+        size up to 16. Code throughput jumped immediately (<code>101.5 &rarr; 187.5 tok/s</code> on baseline,
+        <code>107.1 &rarr; 266.7 tok/s</code> on VQ4 greedy code, and <strong>145&ndash;158 tok/s</strong> median across
+        diverse non-repetitive prompts with <code>DFlash2 p_min=0.70</code>).
+      </p>
+      <p>
+        <strong>The catch at 95K context:</strong> each cached graph slot keeps its own compute scratch buffers (~2.5&ndash;3 GiB
+        total at 95K). That pushes the <code>17.56 GB Q4_K_M</code> baseline over the <code>24,564 MiB</code> RTX 4090 ceiling
+        (<code>cudaMalloc failed: allocating 378.19 MiB</code> at <code>95,244</code> tokens), forcing it to disable graph slots
+        and fall back to <strong>88.4 tok/s</strong>. Dropping weights to <strong>10.42 GB</strong> gives enough VRAM headroom to
+        keep <code>LLAMA_GRAPH_SLOTS=1</code> active all the way to 95.2K &mdash; running at <strong>111.0 tok/s (+25.6%)</strong>
+        with <strong>7.9 GiB of VRAM still free</strong>.
+      </p>
+
+      <figure class="chart">
+        <img src="../assets/charts/chart2_vram_speed_95k.svg" alt="VRAM usage and decode throughput at 26K, 81K, and 95K context on RTX 4090" />
+        <figcaption><strong>Figure 2.</strong> Measured with <code>lb/vram_probe.py</code> (<code>-c 131072 -fa on -ctk q8_0 -ctv q8_0</code> + DFlash2). Compression buys the ~3 GiB scratch-buffer budget required to keep <code>LLAMA_GRAPH_SLOTS=1</code> alive at 95K.</figcaption>
+      </figure>
+
+      <h2>4. Why Early Quantized Reasoning Models Fail on Code</h2>
+      <p>
+        My first 8 GB VQ model (<code>vq-V2</code>) passed speed and VRAM checks, yet dropped from <strong>159/164 to 146/164</strong>
+        on HumanEval and took a <strong>&minus;26.7 pp</strong> hit on code-fixing tasks. Inspecting the failed trajectories
+        showed something unexpected: the model had not forgotten Python syntax. <strong>It simply failed to close its
+        <code>&lt;thinking&gt;</code> block before hitting the token limit.</strong>
+      </p>
+      <p>
+        Modeling end-of-thinking as a discrete stopping hazard $h_t = p(\text{end} \mid x_{&lt;t})$ yields survival
+        probability $S(T) = \prod_{t \le T}(1 - h_t) \approx \exp(-\sum_t h_t)$. Across 45 held-out code prompts
+        (<code>eval/out/traj/*.jsonl</code>, budget $T = 4096$):
+      </p>
+      <ul>
+        <li>Median thinking length rose from <strong>244 &rarr; 330 tokens</strong> (<code>V2</code>) and <strong>368</strong> (<code>V2c</code>), while mean length more than doubled (<strong>397 &rarr; 910 / 823 tokens</strong>) due to a heavy unclosed tail (<code>4/45</code> and <code>3/45</code> vs <code>1/45</code> for reference).</li>
+        <li>The stopping-hazard ratio relative to reference was <strong>$\rho = 0.63$ (95% CI <code>[0.41, 0.90]</code>)</strong>, corresponding to a log-odds shift of <strong>$\Delta \approx -0.35$ nats</strong>.</li>
+        <li><strong>The decisive control:</strong> under <strong>teacher forcing</strong> on exact reference prefixes, the compressed student&rsquo;s end-of-thinking probability was <em>not</em> suppressed at all (<strong><code>0.736</code> vs <code>0.635</code></strong> for reference).</li>
+      </ul>
+
+      <figure class="chart">
+        <img src="../assets/charts/chart3_stopping_hazard.svg" alt="Empirical thinking-length survival curves for reference Q4_K_M vs 8 GB VQ models on held-out code prompts" />
+        <figcaption><strong>Figure 3.</strong> Exact empirical survival curves $S(t) = P(\text{thinking tokens} &gt; t)$ computed directly from <code>eval/out/traj/{ref,V2,V2c}.jsonl</code> (<code>n = 45</code> held-out code prompts). Because teacher-forced $p_{\text{end}}$ is not reduced (<code>0.736</code> vs <code>0.635</code>), the heavy tail is pure <em>on-policy</em> state drift.</figcaption>
+      </figure>
+
+      <p>
+        This ruled out an output-logit calibration bug. The failure is $O(T^2 \varepsilon)$ <strong>on-policy trajectory drift</strong>:
+        small per-token quantization perturbations nudge the chain-of-thought into slightly repetitive self-verification loops
+        where the model stops recognizing that its derivation is complete.
+      </p>
+
+      <h2>5. Closing the Loop &mdash; and Where a Single RTX 4090 Hits the Wall</h2>
+      <p>
+        To train directly over packed VQ weights without dequantizing 26B parameters to FP16, I built a PyTorch runtime
+        (<code>lb/ink_model.py</code>, <code>lb/ink_lora.py</code>) that attaches <code>fp32</code> Attention+Gate and
+        MoE LoRA adapters over packed tensors, exports native <code>*.lora.gguf</code> in ~2 s for fast <code>llama-server</code>
+        rollout sampling, and <strong>merges winning adapters offline into <code>Q8_0</code></strong> (<code>12.7 s</code> on CPU,
+        0% runtime speed penalty).
+      </p>
+      <p>
+        Two rounds of Hard-Frontier online GRPO/DAPO (<code>rl_hard_v1 R2</code>, strictly on tasks where the base scored
+        <code>0%</code> at <code>T=0</code>, peak <code>22.7 GB</code> VRAM) + 1-turn execution-verified self-repair gave
+        our 10.42 GB champion (<code>vq_G10_v31_rlhard2</code>):
+      </p>
+      <ul>
+        <li><strong>Blind <code>gym test</code> (171 unseen tasks):</strong> <strong>92.4% (158/171)</strong> &mdash; <code>fix 100%</code>, <code>term 100%</code>, <code>http 100%</code>, <code>func 78.3%</code>, 0 invalid tool calls, <strong>2 wins / 0 losses</strong> vs VQ base (<code>91.2%</code>), and <strong>+6.4 pp (<code>p = 0.0074</code>, 13:2)</strong> vs legacy VQ (<code>86.0%</code>) with 2.2&times; shorter thinking (<code>250</code> vs <code>551</code> tokens).</li>
+        <li><strong>Unseen LeetCode Medium/Hard (<code>dev_lc</code>, 64 tasks):</strong> <code>65.6%</code> single-turn &rarr; <strong><code>78.1%</code> (+12.5 pp)</strong> with 1-turn execution-verified Self-Repair (<code>+3.1 pp</code> above base + Self-Repair).</li>
+        <li><strong>Zero-shot global benchmarks (<code>T=0</code>, 0% truncation):</strong> HumanEval+ <strong>94.5%</strong>, AIME 2024 <strong>86.7%</strong>, AIME 2025 <strong>70.0%</strong>, GPQA Diamond <strong>70.2%</strong>.</li>
+      </ul>
+
+      <div class="callout warn">
+        <strong>The honest single-4090 ceiling (what did <em>not</em> work):</strong>
+        <ul style="margin-top:8px; margin-bottom:0;">
+          <li><strong>4K-capped, micro-batch RL hits a noise floor:</strong> three follow-up DAPO/GSPO runs (<code>r_attn=16, r_moe=0</code>, <code>max_seq_len=4096</code>, <code>186&ndash;400</code> active samples/round) stayed inside cluster-bootstrap noise (e.g., <code>+1.71 pp</code>, 90% CI <code>[-3.4, +6.6]</code> on synthetic reasoning; <code>&minus;10.61 pp</code>, 90% CI <code>[-22.5, +1.1]</code> on 48 fresh LeetCode Hard tasks).</li>
+          <li><strong>MoE-LoRA parity bug localized:</strong> adding MoE adapters initially introduced a ~26% logprob mismatch between PyTorch and <code>llama.cpp</code> rollouts. A split ablation (<code>diag_moe_gu_dn</code>) isolated 100% of the bug to <strong><code>ffn_down_exps</code></strong> (<code>+86.9%</code> excess over delta norm), whereas <strong><code>ffn_gate_up_exps</code> already passes cleanly</strong> (<code>&minus;5.2%</code>).</li>
+          <li><strong>Harder reasoning needs 8K&ndash;16K trajectories &amp; bigger batches:</strong> at <code>budget=3200+</code> the base already shows strong latent solve rates (<code>61.6%</code> on non-budget-hit LeetCode Hard), but fitting full 8K+ MoE-LoRA rollouts with large groups is physically past 24 GiB VRAM.</li>
+        </ul>
+      </div>
+
+      <h2>What&rsquo;s Next (Post #2)</h2>
+      <p>
+        Next, I&rsquo;ll open-source the Docker-sandboxed coding/agent harness (<code>eval/gym.py</code> + <code>eval/box.sh</code>:
+        <code>--network none</code>, frozen release hashes, McNemar/cluster-bootstrap auditing) and share a humbling ablation:
+        <strong>why our earliest RL pilot beat fair SFT by +12 pp yet mostly learned token budgeting instead of new reasoning &mdash;
+        and how to catch that before burning GPU hours.</strong>
+      </p>
+
+      <div class="author-box">
+        <strong>About the author:</strong> I&rsquo;m <strong>Phail Sharq</strong> (<a href="https://github.com/whoekage">@whoekage</a>),
+        an independent researcher building open-source compression, CUDA kernels, Lean 4 proofs, and post-training pipelines on a single
+        RTX 4090. All patches and code are at <a href="https://github.com/whoekage/single-gpu-moe">github.com/whoekage/single-gpu-moe</a>.
+        If you run a compute grant program or want to collaborate on scaling 8K+ on-policy RL for compressed MoE models,
+        reach out at <a href="mailto:sharkaev.ph@gmail.com">sharkaev.ph@gmail.com</a> or see <a href="../about.html">About &amp; Contact</a>.
+      </div>
+    </article>
+  </main>
+
+  <footer class="wrap site-footer">
+    <span>&copy; 2026 Phail Sharq (<a href="https://github.com/whoekage">@whoekage</a>)</span>
+    <span><a href="../index.html">&larr; All Notes</a> &middot; <a href="../about.html">About</a></span>
+  </footer>
+</body>
+</html>

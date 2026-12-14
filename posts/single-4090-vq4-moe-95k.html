@@ -5,6 +5,23 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Squeezing a 26B MoE Reasoning Agent into 10.4 GB &amp; 95K Context on a Single RTX 4090 — Phail Sharq</title>
   <meta name="description" content="Custom VQ4 CUDA kernels in llama.cpp, a 74-line speculative-decoding graph cache, 93 Lean 4 proofs, and why quantized reasoning models fail on code." />
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+  <link rel="canonical" href="https://whoekage.github.io/posts/single-4090-vq4-moe-95k.html" />
+  <link rel="alternate" type="application/rss+xml" title="Phail Sharq (@whoekage) — Research Notes" href="https://whoekage.github.io/rss.xml" />
+  <meta property="og:site_name" content="Phail Sharq (@whoekage)" />
+  <meta property="og:type" content="article" />
+  <meta property="article:published_time" content="2026-12-14T12:00:00Z" />
+  <meta property="article:author" content="Phail Sharq" />
+  <meta property="og:title" content="Squeezing a 26B MoE Reasoning Agent into 10.4 GB &amp; 95K Context on a Single RTX 4090" />
+  <meta property="og:description" content="Custom VQ4 CUDA kernels in llama.cpp, a 74-line speculative-decoding graph cache, 93 Lean 4 proofs, and why quantized reasoning models fail on code." />
+  <meta property="og:url" content="https://whoekage.github.io/posts/single-4090-vq4-moe-95k.html" />
+  <meta property="og:image" content="https://whoekage.github.io/assets/og-post1.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Squeezing a 26B MoE Reasoning Agent into 10.4 GB &amp; 95K Context on a Single RTX 4090" />
+  <meta name="twitter:description" content="Custom VQ4 CUDA kernels in llama.cpp, a 74-line speculative-decoding graph cache, 93 Lean 4 proofs, and why quantized reasoning models fail on code." />
+  <meta name="twitter:image" content="https://whoekage.github.io/assets/og-post1.png" />
   <link rel="stylesheet" href="../assets/style.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
@@ -273,7 +290,7 @@ theorem pack_unpack (a : Fin 8 → ℕ) (h : ∀ j, a j &lt; 2 ^ 15) (j : Fin 8)
         (throughput with CUDA graphs on vs off was identical: <code>186.0</code> vs <code>185.2 tok/s</code>).
       </p>
       <p>
-        A 74-line patch (<a href="https://github.com/whoekage/single-gpu-moe/blob/main/patches/0001-llama-graph-slots.patch"><code>0001-llama-graph-slots.patch</code></a>)
+        A 74-line patch (<a href="https://github.com/whoekage/single-gpu-moe/blob/main/patches/0001-llama-graph-slots.patch"><code>patches/0001-llama-graph-slots.patch</code></a>)
         adds opt-in <code>LLAMA_GRAPH_SLOTS=1</code>: one cached <code>ggml_backend_sched</code> + graph slot per batch
         size up to 16. Code throughput jumped immediately (<code>101.5 &rarr; 187.5 tok/s</code> on baseline,
         <code>107.1 &rarr; 266.7 tok/s</code> on VQ4 greedy code, and <strong>145&ndash;158 tok/s</strong> median across
@@ -290,7 +307,7 @@ theorem pack_unpack (a : Fin 8 → ℕ) (h : ∀ j, a j &lt; 2 ^ 15) (j : Fin 8)
 
       <figure class="chart">
         <img src="../assets/charts/chart2_vram_speed_95k.svg" alt="VRAM usage and decode throughput at 26K, 81K, and 95K context on RTX 4090" />
-        <figcaption><strong>Figure 2.</strong> Measured with <code>lb/vram_probe.py</code> (<code>-c 131072 -fa on -ctk q8_0 -ctv q8_0</code> + DFlash2). Compression buys the ~3 GiB scratch-buffer budget required to keep <code>LLAMA_GRAPH_SLOTS=1</code> alive at 95K.</figcaption>
+        <figcaption><strong>Figure 2.</strong> Measured with <a href="https://github.com/whoekage/single-gpu-moe/blob/main/lb/vram_probe.py"><code>lb/vram_probe.py</code></a> (<code>-c 131072 -fa on -ctk q8_0 -ctv q8_0</code> + DFlash2). Compression buys the ~3 GiB scratch-buffer budget required to keep <code>LLAMA_GRAPH_SLOTS=1</code> alive at 95K.</figcaption>
       </figure>
 
       <h2>4. Why Early Quantized Reasoning Models Fail on Code</h2>
@@ -325,7 +342,8 @@ theorem pack_unpack (a : Fin 8 → ℕ) (h : ∀ j, a j &lt; 2 ^ 15) (j : Fin 8)
       <h2>5. Closing the Loop &mdash; and Where a Single RTX 4090 Hits the Wall</h2>
       <p>
         To train directly over packed VQ weights without dequantizing 26B parameters to FP16, I built a PyTorch runtime
-        (<code>lb/ink_model.py</code>, <code>lb/ink_lora.py</code>) that attaches <code>fp32</code> Attention+Gate and
+        (<a href="https://github.com/whoekage/single-gpu-moe/blob/main/lb/ink_model.py"><code>lb/ink_model.py</code></a>,
+        <a href="https://github.com/whoekage/single-gpu-moe/blob/main/lb/ink_lora.py"><code>lb/ink_lora.py</code></a>) that attaches <code>fp32</code> Attention+Gate and
         MoE LoRA adapters over packed tensors, exports native <code>*.lora.gguf</code> in ~2 s for fast <code>llama-server</code>
         rollout sampling, and <strong>merges winning adapters offline into <code>Q8_0</code></strong> (<code>12.7 s</code> on CPU,
         0% runtime speed penalty).
@@ -372,7 +390,7 @@ theorem pack_unpack (a : Fin 8 → ℕ) (h : ∀ j, a j &lt; 2 ^ 15) (j : Fin 8)
 
   <footer class="wrap site-footer">
     <span>&copy; 2026 Phail Sharq (<a href="https://github.com/whoekage">@whoekage</a>)</span>
-    <span><a href="../index.html">&larr; All Notes</a> &middot; <a href="../about.html">About</a></span>
+    <span><a href="../index.html">&larr; All Notes</a> &middot; <a href="../about.html">About</a> &middot; <a href="../rss.xml">RSS</a></span>
   </footer>
 </body>
 </html>

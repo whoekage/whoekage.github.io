@@ -1,106 +1,118 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 390" width="100%" role="img" aria-label="95K Context VRAM and Decode Throughput on RTX 4090">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 416" width="100%" role="img" aria-label="95K Context VRAM and Decode Throughput on RTX 4090">
 
   <style>
-    .bg { fill: #ffffff; }
-    .panel { fill: #fafafa; stroke: #e5e7eb; stroke-width: 1; rx: 8; }
-    .title { font: 700 15px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #111827; }
-    .subtitle { font: 400 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #4b5563; }
-    .axis-label { font: 600 11.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #374151; }
-    .tick { font: 400 10.5px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #6b7280; }
-    .val { font: 600 10.5px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #111827; }
-    .val-red { font: 700 10.5px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #b91c1c; }
-    .val-green { font: 700 10.5px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #047857; }
-    .grid { stroke: #e5e7eb; stroke-width: 1; stroke-dasharray: 3,3; }
-    .axis { stroke: #9ca3af; stroke-width: 1.2; }
-    .legend { font: 500 11px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #374151; }
-    .note { font: 400 10.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #4b5563; }
-    .callout-bg { fill: #fffbeb; stroke: #f59e0b; stroke-width: 1.2; rx: 6; }
-    .callout-txt { font: 500 10.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #78350f; }
+    .bg { fill: #faf8f4; }
+    .rule-ink { stroke: #181715; stroke-width: 1.5; }
+    .rule-thin { stroke: #e2ddd3; stroke-width: 1; }
+    .rule-div { stroke: #e2ddd3; stroke-width: 1; }
+    .kicker { font: 600 10px "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 0.12em; fill: #b83b24; }
+    .title { font: 600 16.5px "Newsreader", "Source Serif 4", Georgia, serif; fill: #181715; }
+    .subtitle { font: 400 12px "Source Serif 4", "Newsreader", Georgia, serif; fill: #5c5952; }
+    .panel-tag { font: 600 10.5px "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace; fill: #b83b24; }
+    .panel-title { font: 600 13px "Newsreader", "Source Serif 4", Georgia, serif; fill: #181715; }
+    .section-hdr { font: 600 9.5px "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 0.1em; fill: #5c5952; }
+    .axis-label { font: 500 10.5px "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace; fill: #5c5952; }
+    .tick { font: 400 10px "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace; fill: #5c5952; }
+    .val { font: 600 10px "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace; fill: #181715; }
+    .val-vermilion { font: 600 10px "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace; fill: #b83b24; }
+    .val-teal { font: 600 10px "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace; fill: #1b5e57; }
+    .val-ochre { font: 600 10px "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace; fill: #a66d1f; }
+    .val-slate { font: 600 10px "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace; fill: #2c3e50; }
+    .grid { stroke: #e2ddd3; stroke-width: 0.85; }
+    .axis { stroke: #181715; stroke-width: 1; }
+    .legend { font: 500 10.5px "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace; fill: #181715; }
+    .legend-serif { font: 600 11.5px "Newsreader", "Source Serif 4", Georgia, serif; fill: #181715; }
+    .note { font: 400 10px "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace; fill: #5c5952; }
+    .note-serif { font: italic 11.5px "Newsreader", "Source Serif 4", Georgia, serif; fill: #5c5952; }
+    .ann-hdr { font: 600 10px "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 0.06em; }
+    .ann-txt { font: 400 10px "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace; fill: #181715; }
   </style>
 
-<rect class="bg" x="0" y="0" width="920" height="390" rx="10"/>
-<text class="title" x="24" y="30">Why Compression Unlocks Speed at 95K Context on a Single RTX 4090 (24,564 MiB)</text>
-<text class="subtitle" x="24" y="49">LLAMA_GRAPH_SLOTS=1 adds ~2.5–3 GiB of graph buffers at 95K: Q4_K_M hits OOM; 10.42 GB VQ4 keeps slots ON with +7.9 GiB free.</text>
-<rect class="panel" x="20" y="68" width="470" height="302"/>
-<text class="axis-label" x="36" y="92">A. Peak VRAM vs. Context Depth (MiB)</text>
-<line class="grid" x1="86" y1="285.4" x2="468" y2="285.4"/>
-<text class="tick" x="78" y="289.4" text-anchor="end">14,000</text>
-<line class="grid" x1="86" y1="256.9" x2="468" y2="256.9"/>
-<text class="tick" x="78" y="260.9" text-anchor="end">16,000</text>
-<line class="grid" x1="86" y1="228.3" x2="468" y2="228.3"/>
-<text class="tick" x="78" y="232.3" text-anchor="end">18,000</text>
-<line class="grid" x1="86" y1="199.7" x2="468" y2="199.7"/>
-<text class="tick" x="78" y="203.7" text-anchor="end">20,000</text>
-<line class="grid" x1="86" y1="171.1" x2="468" y2="171.1"/>
-<text class="tick" x="78" y="175.1" text-anchor="end">22,000</text>
-<line class="grid" x1="86" y1="142.6" x2="468" y2="142.6"/>
-<text class="tick" x="78" y="146.6" text-anchor="end">24,000</text>
-<line class="grid" x1="114.0" y1="114" x2="114.0" y2="314"/>
-<text class="tick" x="114.0" y="330" text-anchor="middle">26K</text>
-<line class="grid" x1="225.8" y1="114" x2="225.8" y2="314"/>
-<text class="tick" x="225.8" y="330" text-anchor="middle">50K</text>
-<line class="grid" x1="370.2" y1="114" x2="370.2" y2="314"/>
-<text class="tick" x="370.2" y="330" text-anchor="middle">81K</text>
-<line class="grid" x1="435.4" y1="114" x2="435.4" y2="314"/>
-<text class="tick" x="435.4" y="330" text-anchor="middle">95K</text>
-<line x1="86" y1="134.5" x2="468" y2="134.5" stroke="#dc2626" stroke-width="1.6" stroke-dasharray="6,4"/>
-<text class="val-red" x="92" y="129.5">RTX 4090 VRAM limit (24,564 MiB)</text>
-<line class="axis" x1="86" y1="314" x2="468" y2="314"/>
-<line class="axis" x1="86" y1="114" x2="86" y2="314"/>
-<text class="note" x="277.0" y="348" text-anchor="middle">Prompt Context Depth (tokens)</text>
-<polyline fill="none" stroke="#dc2626" stroke-width="2.5" points="116.6,164.0 370.6,142.4"/>
-<line x1="370.6" y1="142.4" x2="436.5" y2="130.4" stroke="#dc2626" stroke-width="2" stroke-dasharray="3,3"/>
-<circle cx="116.6" cy="164.0" r="4.5" fill="#dc2626"/>
-<circle cx="370.6" cy="142.4" r="4.5" fill="#dc2626"/>
-<path d="M430.5,124.4 L442.5,136.4 M442.5,124.4 L430.5,136.4" stroke="#dc2626" stroke-width="2.8"/>
-<text class="val-red" x="432.5" y="120.4" text-anchor="end">OOM @ 95.2K</text>
-<polyline fill="none" stroke="#d97706" stroke-width="2.5" points="369.4,171.4 436.3,171.5"/>
-<circle cx="369.4" cy="171.4" r="4.5" fill="#d97706"/>
-<circle cx="436.3" cy="171.5" r="4.5" fill="#d97706"/>
-<text class="val" x="436.3" y="186.5" text-anchor="end" style="fill:#b45309">21,975 MiB</text>
-<polyline fill="none" stroke="#059669" stroke-width="3" points="113.8,268.4 370.4,253.0 436.1,249.8"/>
-<circle cx="113.8" cy="268.4" r="5" fill="#059669"/>
-<circle cx="370.4" cy="253.0" r="5" fill="#059669"/>
-<circle cx="436.1" cy="249.8" r="5" fill="#059669"/>
-<text class="val-green" x="436.1" y="239.8" text-anchor="end">16,492 MiB (+7.9 GiB free)</text>
-<line x1="36" y1="358" x2="54" y2="358" stroke="#dc2626" stroke-width="2.5"/>
-<text class="legend" x="59" y="362">Q4_K_M (slots=1)</text>
-<line x1="176" y1="358" x2="194" y2="358" stroke="#d97706" stroke-width="2.5"/>
-<text class="legend" x="199" y="362">Q4_K_M (slots=0)</text>
-<line x1="316" y1="358" x2="334" y2="358" stroke="#059669" stroke-width="3"/>
-<text class="legend" x="339" y="362">VQ4 10.4 GB (slots=1)</text>
-<rect class="panel" x="506" y="68" width="394" height="302"/>
-<text class="axis-label" x="522" y="92">B. Decode Throughput at 95K Context (tok/s)</text>
-<line class="grid" x1="556" y1="312.0" x2="876" y2="312.0"/>
-<text class="tick" x="548" y="316.0" text-anchor="end">0</text>
-<line class="grid" x1="556" y1="269.5" x2="876" y2="269.5"/>
-<text class="tick" x="548" y="273.5" text-anchor="end">40</text>
-<line class="grid" x1="556" y1="227.0" x2="876" y2="227.0"/>
-<text class="tick" x="548" y="231.0" text-anchor="end">80</text>
-<line class="grid" x1="556" y1="184.5" x2="876" y2="184.5"/>
-<text class="tick" x="548" y="188.5" text-anchor="end">120</text>
-<line class="grid" x1="556" y1="141.9" x2="876" y2="141.9"/>
-<text class="tick" x="548" y="145.9" text-anchor="end">160</text>
-<line class="axis" x1="556" y1="312" x2="876" y2="312"/>
-<line class="axis" x1="556" y1="126" x2="556" y2="312"/>
-<rect x="572.0" y="286.0" width="48" height="24" fill="#fee2e2" stroke="#dc2626" stroke-dasharray="3,2" rx="4"/>
-<text class="val-red" x="596.0" y="301.0" text-anchor="middle">OOM</text>
-<text class="tick" x="596.0" y="327" text-anchor="middle">Q4_K_M</text>
-<text class="tick" x="596.0" y="340" text-anchor="middle">slots=1</text>
-<text class="tick" x="596.0" y="353" text-anchor="middle">@95K</text>
-<rect x="652.0" y="218.0" width="48" height="94.0" fill="#d97706" rx="4"/>
-<text class="val" x="676.0" y="212.0" text-anchor="middle">88.4</text>
-<text class="tick" x="676.0" y="327" text-anchor="middle">Q4_K_M</text>
-<text class="tick" x="676.0" y="340" text-anchor="middle">slots=0</text>
-<text class="tick" x="676.0" y="353" text-anchor="middle">@95K</text>
-<rect x="732.0" y="194.0" width="48" height="118.0" fill="#059669" rx="4"/>
-<text class="val-green" x="756.0" y="188.0" text-anchor="middle">111.0 (+25.6%)</text>
-<text class="tick" x="756.0" y="327" text-anchor="middle">VQ4</text>
-<text class="tick" x="756.0" y="340" text-anchor="middle">slots=1</text>
-<text class="tick" x="756.0" y="353" text-anchor="middle">@95K</text>
-<rect x="812.0" y="146.7" width="48" height="165.3" fill="#10b981" rx="4"/>
-<text class="val" x="836.0" y="140.7" text-anchor="middle">155.5</text>
-<text class="tick" x="836.0" y="327" text-anchor="middle">VQ4</text>
-<text class="tick" x="836.0" y="340" text-anchor="middle">slots=1</text>
-<text class="tick" x="836.0" y="353" text-anchor="middle">@26K</text>
+<rect class="bg" x="0" y="0" width="920" height="416"/>
+<line class="rule-ink" x1="16" y1="10" x2="904" y2="10"/>
+<text class="kicker" x="16" y="31">FIG. 02</text>
+<text class="title" x="78" y="31">Why Compression Unlocks Speed at 95K Context on One RTX 4090 (24,564 MiB)</text>
+<text class="subtitle" x="16" y="50">LLAMA_GRAPH_SLOTS=1 adds ~2.5–3 GiB of graph buffers at 95K: Q4_K_M hits OOM, while 10.42 GB VQ4 keeps slots ON with +7.9 GiB free.</text>
+<line class="rule-thin" x1="16" y1="63" x2="904" y2="63"/>
+<line class="rule-div" x1="468" y1="78" x2="468" y2="394"/>
+<text class="panel-tag" x="16" y="88">A.</text>
+<text class="panel-title" x="34" y="88">Peak VRAM vs. Context Depth (MiB)</text>
+<line class="grid" x1="74" y1="301.6" x2="442" y2="301.6"/>
+<text class="tick" x="66" y="305.1" text-anchor="end">14,000</text>
+<line class="grid" x1="74" y1="270.8" x2="442" y2="270.8"/>
+<text class="tick" x="66" y="274.3" text-anchor="end">16,000</text>
+<line class="grid" x1="74" y1="240.1" x2="442" y2="240.1"/>
+<text class="tick" x="66" y="243.6" text-anchor="end">18,000</text>
+<line class="grid" x1="74" y1="209.3" x2="442" y2="209.3"/>
+<text class="tick" x="66" y="212.8" text-anchor="end">20,000</text>
+<line class="grid" x1="74" y1="178.6" x2="442" y2="178.6"/>
+<text class="tick" x="66" y="182.1" text-anchor="end">22,000</text>
+<line class="grid" x1="74" y1="147.8" x2="442" y2="147.8"/>
+<text class="tick" x="66" y="151.3" text-anchor="end">24,000</text>
+<line class="grid" x1="100.6" y1="114" x2="100.6" y2="320"/>
+<text class="tick" x="100.6" y="336" text-anchor="middle">26K</text>
+<line class="grid" x1="207.0" y1="114" x2="207.0" y2="320"/>
+<text class="tick" x="207.0" y="336" text-anchor="middle">50K</text>
+<line class="grid" x1="344.5" y1="114" x2="344.5" y2="320"/>
+<text class="tick" x="344.5" y="336" text-anchor="middle">81K</text>
+<line class="grid" x1="406.5" y1="114" x2="406.5" y2="320"/>
+<text class="tick" x="406.5" y="336" text-anchor="middle">95K</text>
+<line x1="74" y1="139.2" x2="442" y2="139.2" stroke="#b83b24" stroke-width="1.3" stroke-dasharray="5,3"/>
+<text class="val-vermilion" x="78" y="133.2">RTX 4090 ceiling · 24,564 MiB</text>
+<line class="axis" x1="74" y1="320" x2="442" y2="320"/>
+<line class="axis" x1="74" y1="114" x2="74" y2="320"/>
+<text class="note" x="258.0" y="356" text-anchor="middle">Prompt Context Depth (tokens)</text>
+<polyline fill="none" stroke="#b83b24" stroke-width="2.2" points="103.2,170.9 344.9,147.6"/>
+<line x1="344.9" y1="147.6" x2="407.6" y2="133.7" stroke="#b83b24" stroke-width="1.8" stroke-dasharray="3,3"/>
+<circle cx="103.2" cy="170.9" r="3.8" fill="#b83b24"/>
+<circle cx="344.9" cy="147.6" r="3.8" fill="#b83b24"/>
+<path d="M402.6,128.7 L412.6,138.7 M412.6,128.7 L402.6,138.7" stroke="#b83b24" stroke-width="2.4"/>
+<text class="val-vermilion" x="411.6" y="123.7" text-anchor="end">OOM @ 95.2K</text>
+<text class="val-vermilion" x="111.3" y="186.9">Q4_K_M (slots=1)</text>
+<polyline fill="none" stroke="#a66d1f" stroke-width="2.2" points="343.7,178.8 407.4,179.0"/>
+<circle cx="343.7" cy="178.8" r="3.8" fill="#a66d1f"/>
+<circle cx="407.4" cy="179.0" r="3.8" fill="#a66d1f"/>
+<text class="val-ochre" x="415.4" y="196.0" text-anchor="end">Q4_K_M (slots=0): 21,975 MiB</text>
+<polyline fill="none" stroke="#1b5e57" stroke-width="2.6" points="100.5,283.3 344.7,266.6 407.2,263.2"/>
+<circle cx="100.5" cy="283.3" r="4.2" fill="#1b5e57"/>
+<circle cx="344.7" cy="266.6" r="4.2" fill="#1b5e57"/>
+<circle cx="407.2" cy="263.2" r="4.2" fill="#1b5e57"/>
+<text class="val-teal" x="106.6" y="300.3">VQ4 10.4 GB (slots=1)</text>
+<text class="val-teal" x="415.2" y="252.2" text-anchor="end">16,492 MiB (+7.9 GiB free)</text>
+<text class="panel-tag" x="484" y="88">B.</text>
+<text class="panel-title" x="502" y="88">Decode Throughput on RTX 4090 (tok/s)</text>
+<text class="tick" x="520" y="323.5" text-anchor="end">0</text>
+<line class="grid" x1="528" y1="276.4" x2="894" y2="276.4"/>
+<text class="tick" x="520" y="279.9" text-anchor="end">40</text>
+<line class="grid" x1="528" y1="232.9" x2="894" y2="232.9"/>
+<text class="tick" x="520" y="236.4" text-anchor="end">80</text>
+<line class="grid" x1="528" y1="189.3" x2="894" y2="189.3"/>
+<text class="tick" x="520" y="192.8" text-anchor="end">120</text>
+<line class="grid" x1="528" y1="145.8" x2="894" y2="145.8"/>
+<text class="tick" x="520" y="149.3" text-anchor="end">160</text>
+<line class="axis" x1="528" y1="320" x2="894" y2="320"/>
+<line class="axis" x1="528" y1="124" x2="528" y2="320"/>
+<rect x="550.8" y="294.0" width="46" height="25" fill="#f6e5e1" stroke="#b83b24" stroke-width="1.2" stroke-dasharray="3,2" rx="1"/>
+<text class="val-vermilion" x="573.8" y="310.0" text-anchor="middle">OOM</text>
+<text class="tick" x="573.8" y="336" text-anchor="middle">Q4_K_M</text>
+<text class="tick" x="573.8" y="349" text-anchor="middle">slots=1</text>
+<text class="tick" x="573.8" y="362" text-anchor="middle">@ 95K</text>
+<rect x="642.2" y="223.7" width="46" height="96.3" fill="#a66d1f" rx="1"/>
+<text class="val-ochre" x="665.2" y="217.7" text-anchor="middle">88.4</text>
+<text class="tick" x="665.2" y="336" text-anchor="middle">Q4_K_M</text>
+<text class="tick" x="665.2" y="349" text-anchor="middle">slots=0</text>
+<text class="tick" x="665.2" y="362" text-anchor="middle">@ 95K</text>
+<rect x="733.8" y="199.1" width="46" height="120.9" fill="#1b5e57" rx="1"/>
+<text class="val-teal" x="756.8" y="193.1" text-anchor="middle">111.0</text>
+<text class="val-teal" x="756.8" y="180.1" text-anchor="middle">+25.6%</text>
+<text class="tick" x="756.8" y="336" text-anchor="middle">VQ4</text>
+<text class="tick" x="756.8" y="349" text-anchor="middle">slots=1</text>
+<text class="tick" x="756.8" y="362" text-anchor="middle">@ 95K</text>
+<rect x="825.2" y="150.7" width="46" height="169.3" fill="#2c3e50" rx="1"/>
+<text class="val-slate" x="848.2" y="144.7" text-anchor="middle">155.5</text>
+<text class="tick" x="848.2" y="336" text-anchor="middle">VQ4</text>
+<text class="tick" x="848.2" y="349" text-anchor="middle">slots=1</text>
+<text class="tick" x="848.2" y="362" text-anchor="middle">@ 26K</text>
+<text class="note" x="711" y="388" text-anchor="middle">Sources: vq-G10-v31-rlhard2-vram95k.json &amp; commit 297d47c</text>
+<line class="rule-thin" x1="16" y1="406" x2="904" y2="406"/>
 </svg>

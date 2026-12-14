@@ -1,103 +1,120 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 390" width="100%" role="img" aria-label="KL additivity and MoE expert pruning domain collapse">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 400" width="100%" role="img" aria-label="KL additivity and MoE expert pruning domain collapse">
 
   <style>
-    .bg { fill: #ffffff; }
-    .panel { fill: #fafafa; stroke: #e5e7eb; stroke-width: 1; rx: 8; }
-    .title { font: 700 15px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #111827; }
-    .subtitle { font: 400 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #4b5563; }
-    .axis-label { font: 600 11.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #374151; }
-    .tick { font: 400 10.5px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #6b7280; }
-    .val { font: 600 10.5px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #111827; }
-    .val-red { font: 700 10.5px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #b91c1c; }
-    .val-green { font: 700 10.5px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #047857; }
-    .grid { stroke: #e5e7eb; stroke-width: 1; stroke-dasharray: 3,3; }
-    .axis { stroke: #9ca3af; stroke-width: 1.2; }
-    .legend { font: 500 11px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #374151; }
-    .note { font: 400 10.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #4b5563; }
-    .callout-bg { fill: #fffbeb; stroke: #f59e0b; stroke-width: 1.2; rx: 6; }
-    .callout-txt { font: 500 10.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #78350f; }
+    .bg { fill: #faf8f4; }
+    .rule-ink { stroke: #181715; stroke-width: 1.5; }
+    .rule-thin { stroke: #e2ddd3; stroke-width: 1; }
+    .rule-div { stroke: #e2ddd3; stroke-width: 1; }
+    .kicker { font: 600 10px "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 0.12em; fill: #b83b24; }
+    .title { font: 600 16.5px "Newsreader", "Source Serif 4", Georgia, serif; fill: #181715; }
+    .subtitle { font: 400 12px "Source Serif 4", "Newsreader", Georgia, serif; fill: #5c5952; }
+    .panel-tag { font: 600 10.5px "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace; fill: #b83b24; }
+    .panel-title { font: 600 13px "Newsreader", "Source Serif 4", Georgia, serif; fill: #181715; }
+    .section-hdr { font: 600 9.5px "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 0.1em; fill: #5c5952; }
+    .axis-label { font: 500 10.5px "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace; fill: #5c5952; }
+    .tick { font: 400 10px "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace; fill: #5c5952; }
+    .val { font: 600 10px "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace; fill: #181715; }
+    .val-vermilion { font: 600 10px "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace; fill: #b83b24; }
+    .val-teal { font: 600 10px "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace; fill: #1b5e57; }
+    .val-ochre { font: 600 10px "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace; fill: #a66d1f; }
+    .val-slate { font: 600 10px "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace; fill: #2c3e50; }
+    .grid { stroke: #e2ddd3; stroke-width: 0.85; }
+    .axis { stroke: #181715; stroke-width: 1; }
+    .legend { font: 500 10.5px "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace; fill: #181715; }
+    .legend-serif { font: 600 11.5px "Newsreader", "Source Serif 4", Georgia, serif; fill: #181715; }
+    .note { font: 400 10px "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace; fill: #5c5952; }
+    .note-serif { font: italic 11.5px "Newsreader", "Source Serif 4", Georgia, serif; fill: #5c5952; }
+    .ann-hdr { font: 600 10px "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 0.06em; }
+    .ann-txt { font: 400 10px "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace; fill: #181715; }
   </style>
 
-<rect class="bg" x="0" y="0" width="920" height="390" rx="10"/>
-<text class="title" x="24" y="30">MoE Quantization Sensitivity: 3-Bit KL Additivity vs. Domain-Biased Expert Pruning</text>
-<text class="subtitle" x="24" y="49">Held-out 6-window logit KL vs Q4_K_M baseline (batch noise floor = 0.0038). Source: RESULTS.md §7.</text>
-<rect class="panel" x="20" y="68" width="428" height="300"/>
-<text class="axis-label" x="36" y="92">A. Excess KL by Block Group (3-bit additive; 2-bit explodes)</text>
-<line class="grid" x1="132.0" y1="108" x2="132.0" y2="332"/>
-<text class="tick" x="132.0" y="348" text-anchor="middle">0.00</text>
-<line class="grid" x1="183.8" y1="108" x2="183.8" y2="332"/>
-<text class="tick" x="183.8" y="348" text-anchor="middle">0.05</text>
-<line class="grid" x1="235.6" y1="108" x2="235.6" y2="332"/>
-<text class="tick" x="235.6" y="348" text-anchor="middle">0.10</text>
-<line class="grid" x1="287.4" y1="108" x2="287.4" y2="332"/>
-<text class="tick" x="287.4" y="348" text-anchor="middle">0.15</text>
-<line class="grid" x1="339.1" y1="108" x2="339.1" y2="332"/>
-<text class="tick" x="339.1" y="348" text-anchor="middle">0.20</text>
-<line class="grid" x1="390.9" y1="108" x2="390.9" y2="332"/>
-<text class="tick" x="390.9" y="348" text-anchor="middle">0.25</text>
-<line class="axis" x1="132" y1="108" x2="132" y2="332"/>
-<text class="note" x="277.0" y="364" text-anchor="middle">Excess Mean KL (raw KL minus 0.0038 floor; Blk 7 raw 0.0063)</text>
-<text class="tick" x="124" y="128.0" text-anchor="end">Blk 7 (2-bit)</text>
-<rect x="132" y="114.0" width="6.5" height="20.0" fill="#60a5fa" rx="3"/>
-<text class="val" x="144.5" y="128.0">0.0063</text>
-<text class="tick" x="124" y="160.0" text-anchor="end">Blk 0–5 (3b)</text>
-<rect x="132" y="146.0" width="12.8" height="20.0" fill="#3b82f6" rx="3"/>
-<text class="val" x="150.8" y="160.0">0.0124</text>
-<text class="tick" x="124" y="192.0" text-anchor="end">Blk 6–17 (3b)</text>
-<rect x="132" y="178.0" width="29.4" height="20.0" fill="#2563eb" rx="3"/>
-<text class="val" x="167.4" y="192.0">0.0284</text>
-<text class="tick" x="124" y="224.0" text-anchor="end">Blk 18–23 (3b)</text>
-<rect x="132" y="210.0" width="12.7" height="20.0" fill="#3b82f6" rx="3"/>
-<text class="val" x="150.7" y="224.0">0.0123</text>
-<text class="tick" x="124" y="256.0" text-anchor="end">Sum 3b groups</text>
-<rect x="132" y="242.0" width="55.0" height="20.0" fill="#10b981" rx="3"/>
-<text class="val-green" x="193.0" y="256.0">0.0531</text>
-<text class="tick" x="124" y="288.0" text-anchor="end">All 24 (3b)</text>
-<rect x="132" y="274.0" width="55.0" height="20.0" fill="#059669" rx="3"/>
-<text class="val-green" x="193.0" y="288.0">0.0531</text>
-<text class="tick" x="124" y="320.0" text-anchor="end">All 24 (2b)</text>
-<rect x="132" y="306.0" width="258.4" height="20.0" fill="#dc2626" rx="3"/>
-<text class="val" x="384.4" y="320.0" text-anchor="end" style="fill:#fff">0.2495</text>
-<rect class="callout-bg" x="228" y="138" width="206" height="50"/>
-<text class="callout-txt" x="238" y="156">Exact 3-bit additivity:</text>
-<text class="callout-txt" x="238" y="172">0.0124 + 0.0284 + 0.0123 = 0.0531</text>
-<text class="callout-txt" x="238" y="185">Measured full 24 blks = 0.0531</text>
-<rect class="panel" x="464" y="68" width="436" height="300"/>
-<text class="axis-label" x="480" y="92">B. The Expert-Pruning Trap (Masking WikiText-Rare Experts)</text>
-<line class="grid" x1="524" y1="314.0" x2="878" y2="314.0"/>
-<text class="tick" x="516" y="318.0" text-anchor="end">0.0</text>
-<line class="grid" x1="524" y1="280.2" x2="878" y2="280.2"/>
-<text class="tick" x="516" y="284.2" text-anchor="end">0.1</text>
-<line class="grid" x1="524" y1="246.4" x2="878" y2="246.4"/>
-<text class="tick" x="516" y="250.4" text-anchor="end">0.2</text>
-<line class="grid" x1="524" y1="212.5" x2="878" y2="212.5"/>
-<text class="tick" x="516" y="216.5" text-anchor="end">0.3</text>
-<line class="grid" x1="524" y1="178.7" x2="878" y2="178.7"/>
-<text class="tick" x="516" y="182.7" text-anchor="end">0.4</text>
-<line class="grid" x1="524" y1="144.9" x2="878" y2="144.9"/>
-<text class="tick" x="516" y="148.9" text-anchor="end">0.5</text>
-<line class="axis" x1="524" y1="314" x2="878" y2="314"/>
-<line class="axis" x1="524" y1="128" x2="524" y2="314"/>
-<text class="axis-label" transform="rotate(-90 484 221)" x="484" y="221" text-anchor="middle">Domain KL</text>
-<text class="axis-label" x="612.5" y="334" text-anchor="middle">Mask 16 / 128 experts</text>
-<rect x="548.5" y="309.6" width="36" height="4.4" fill="#10b981" rx="3"/>
-<text class="val" x="566.5" y="304.6" text-anchor="middle">0.013</text>
-<rect x="594.5" y="253.8" width="36" height="60.2" fill="#f59e0b" rx="3"/>
-<text class="val" x="612.5" y="248.8" text-anchor="middle">0.178</text>
-<rect x="640.5" y="252.1" width="36" height="61.9" fill="#ef4444" rx="3"/>
-<text class="val" x="658.5" y="247.1" text-anchor="middle">0.183</text>
-<text class="axis-label" x="789.5" y="334" text-anchor="middle">Mask 32 / 128 experts</text>
-<rect x="725.5" y="296.1" width="36" height="17.9" fill="#10b981" rx="3"/>
-<text class="val" x="743.5" y="291.1" text-anchor="middle">0.053</text>
-<rect x="771.5" y="176.0" width="36" height="138.0" fill="#f59e0b" rx="3"/>
-<text class="val" x="789.5" y="171.0" text-anchor="middle">0.408</text>
-<rect x="817.5" y="151.0" width="36" height="163.0" fill="#ef4444" rx="3"/>
-<text class="val" x="835.5" y="146.0" text-anchor="middle">0.482</text>
-<rect x="524" y="104" width="12" height="12" fill="#10b981" rx="2"/>
-<text class="legend" x="541" y="114">English WikiText</text>
-<rect x="640" y="104" width="12" height="12" fill="#f59e0b" rx="2"/>
-<text class="legend" x="657" y="114">Code</text>
-<rect x="756" y="104" width="12" height="12" fill="#ef4444" rx="2"/>
-<text class="legend" x="773" y="114">Russian</text>
-<text class="note" x="701" y="352" text-anchor="middle">Calibrating frequencies on English prose hides active code/Russian experts.</text>
+<rect class="bg" x="0" y="0" width="920" height="400"/>
+<line class="rule-ink" x1="16" y1="10" x2="904" y2="10"/>
+<text class="kicker" x="16" y="31">FIG. 01</text>
+<text class="title" x="78" y="31">MoE Quantization Sensitivity: 3-Bit KL Additivity vs. Expert-Pruning Collapse</text>
+<text class="subtitle" x="16" y="50">Held-out 6-window logit KL vs. Q4_K_M baseline (batch noise floor = 0.0038). Source: RESULTS.md §7.</text>
+<line class="rule-thin" x1="16" y1="63" x2="904" y2="63"/>
+<line class="rule-div" x1="460" y1="78" x2="460" y2="380"/>
+<text class="panel-tag" x="16" y="88">A.</text>
+<text class="panel-title" x="34" y="88">Excess KL by Block Group (3-bit additive; 2-bit explodes)</text>
+<line class="grid" x1="122.0" y1="108" x2="122.0" y2="332"/>
+<text class="tick" x="122.0" y="348" text-anchor="middle">0.00</text>
+<line class="grid" x1="170.6" y1="108" x2="170.6" y2="332"/>
+<text class="tick" x="170.6" y="348" text-anchor="middle">0.05</text>
+<line class="grid" x1="219.1" y1="108" x2="219.1" y2="332"/>
+<text class="tick" x="219.1" y="348" text-anchor="middle">0.10</text>
+<line class="grid" x1="267.7" y1="108" x2="267.7" y2="332"/>
+<text class="tick" x="267.7" y="348" text-anchor="middle">0.15</text>
+<line class="grid" x1="316.3" y1="108" x2="316.3" y2="332"/>
+<text class="tick" x="316.3" y="348" text-anchor="middle">0.20</text>
+<line class="grid" x1="364.9" y1="108" x2="364.9" y2="332"/>
+<text class="tick" x="364.9" y="348" text-anchor="middle">0.25</text>
+<line class="axis" x1="122" y1="108" x2="122" y2="332"/>
+<line class="rule-thin" x1="122" y1="332" x2="394" y2="332"/>
+<text class="note" x="258.0" y="368" text-anchor="middle">Excess Mean KL (raw KL − 0.0038 floor; Blk 7 raw 0.0063)</text>
+<line x1="20" y1="236.0" x2="440" y2="236.0" stroke="#c9c2b5" stroke-width="0.9" stroke-dasharray="2,3"/>
+<text class="tick" x="114" y="127.5" text-anchor="end">Blk 7 (2-bit)</text>
+<rect x="122" y="115.0" width="6.1" height="18.0" fill="#6b7c8c" rx="1"/>
+<text class="val-slate" x="134.1" y="127.5">0.0063</text>
+<text class="tick" x="114" y="159.5" text-anchor="end">Blk 0–5 (3b)</text>
+<rect x="122" y="147.0" width="12.0" height="18.0" fill="#2c3e50" rx="1"/>
+<text class="val-slate" x="140.0" y="159.5">0.0124</text>
+<text class="tick" x="114" y="191.5" text-anchor="end">Blk 6–17 (3b)</text>
+<rect x="122" y="179.0" width="27.6" height="18.0" fill="#2c3e50" rx="1"/>
+<text class="val-slate" x="155.6" y="191.5">0.0284</text>
+<text class="tick" x="114" y="223.5" text-anchor="end">Blk 18–23 (3b)</text>
+<rect x="122" y="211.0" width="11.9" height="18.0" fill="#2c3e50" rx="1"/>
+<text class="val-slate" x="139.9" y="223.5">0.0123</text>
+<text class="tick" x="114" y="255.5" text-anchor="end" style="font-weight:600;fill:#181715">Sum 3b groups</text>
+<rect x="122" y="243.0" width="51.6" height="18.0" fill="#4e8780" rx="1"/>
+<text class="val-teal" x="179.6" y="255.5">0.0531</text>
+<text class="tick" x="114" y="287.5" text-anchor="end" style="font-weight:600;fill:#181715">All 24 (3b)</text>
+<rect x="122" y="275.0" width="51.6" height="18.0" fill="#1b5e57" rx="1"/>
+<text class="val-teal" x="179.6" y="287.5">0.0531</text>
+<text class="tick" x="114" y="319.5" text-anchor="end" style="font-weight:600;fill:#181715">All 24 (2b)</text>
+<rect x="122" y="307.0" width="242.4" height="18.0" fill="#b83b24" rx="1"/>
+<text class="val-vermilion" x="370.4" y="319.5">0.2495</text>
+<line x1="228" y1="120" x2="228" y2="178" stroke="#1b5e57" stroke-width="2"/>
+<text class="ann-hdr" x="237" y="131" fill="#1b5e57">EXACT 3-BIT ADDITIVITY</text>
+<text class="ann-txt" x="237" y="148">0.0124 + 0.0284 + 0.0123</text>
+<text class="ann-txt" x="237" y="163">= 0.0531  (measured: 0.0531)</text>
+<text class="note" x="237" y="177">2-bit breaks additivity (4.7×)</text>
+<text class="panel-tag" x="478" y="88">B.</text>
+<text class="panel-title" x="496" y="88">Expert-Pruning Trap (Masking WikiText-Rare Experts)</text>
+<rect x="524" y="102" width="9" height="9" fill="#1b5e57" rx="1"/>
+<text class="legend" x="538" y="110">English WikiText</text>
+<rect x="660" y="102" width="9" height="9" fill="#a66d1f" rx="1"/>
+<text class="legend" x="674" y="110">Code</text>
+<rect x="738" y="102" width="9" height="9" fill="#b83b24" rx="1"/>
+<text class="legend" x="752" y="110">Russian</text>
+<text class="tick" x="516" y="319.5" text-anchor="end">0.0</text>
+<line class="grid" x1="524" y1="282.2" x2="892" y2="282.2"/>
+<text class="tick" x="516" y="285.7" text-anchor="end">0.1</text>
+<line class="grid" x1="524" y1="248.4" x2="892" y2="248.4"/>
+<text class="tick" x="516" y="251.9" text-anchor="end">0.2</text>
+<line class="grid" x1="524" y1="214.5" x2="892" y2="214.5"/>
+<text class="tick" x="516" y="218.0" text-anchor="end">0.3</text>
+<line class="grid" x1="524" y1="180.7" x2="892" y2="180.7"/>
+<text class="tick" x="516" y="184.2" text-anchor="end">0.4</text>
+<line class="grid" x1="524" y1="146.9" x2="892" y2="146.9"/>
+<text class="tick" x="516" y="150.4" text-anchor="end">0.5</text>
+<line class="axis" x1="524" y1="316" x2="892" y2="316"/>
+<line class="axis" x1="524" y1="130" x2="524" y2="316"/>
+<text class="axis-label" transform="rotate(-90 488 223)" x="488" y="223" text-anchor="middle">Domain KL</text>
+<text class="legend" x="616.0" y="336" text-anchor="middle">Mask 16 / 128 experts</text>
+<rect x="553.0" y="311.6" width="34" height="4.4" fill="#1b5e57" rx="1"/>
+<text class="val-teal" x="570.0" y="306.6" text-anchor="middle">0.013</text>
+<rect x="599.0" y="255.8" width="34" height="60.2" fill="#a66d1f" rx="1"/>
+<text class="val-ochre" x="616.0" y="250.8" text-anchor="middle">0.178</text>
+<rect x="645.0" y="254.1" width="34" height="61.9" fill="#b83b24" rx="1"/>
+<text class="val-vermilion" x="662.0" y="249.1" text-anchor="middle">0.183</text>
+<text class="legend" x="800.0" y="336" text-anchor="middle">Mask 32 / 128 experts</text>
+<rect x="737.0" y="298.1" width="34" height="17.9" fill="#1b5e57" rx="1"/>
+<text class="val-teal" x="754.0" y="293.1" text-anchor="middle">0.053</text>
+<rect x="783.0" y="178.0" width="34" height="138.0" fill="#a66d1f" rx="1"/>
+<text class="val-ochre" x="800.0" y="173.0" text-anchor="middle">0.408</text>
+<rect x="829.0" y="153.0" width="34" height="163.0" fill="#b83b24" rx="1"/>
+<text class="val-vermilion" x="846.0" y="148.0" text-anchor="middle">0.482</text>
+<text class="note-serif" x="708" y="366" text-anchor="middle">Calibrating frequencies on English prose masks active code and Russian experts.</text>
+<line class="rule-thin" x1="16" y1="390" x2="904" y2="390"/>
 </svg>

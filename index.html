@@ -20,69 +20,155 @@
   <meta name="twitter:title" content="Phail Sharq (@whoekage) — ML Systems &amp; Single-GPU Research Notes" />
   <meta name="twitter:description" content="Independent research notes on MoE quantization, custom CUDA kernels for llama.cpp, on-policy RL, and formal verification in Lean 4 on a single RTX 4090." />
   <meta name="twitter:image" content="https://whoekage.github.io/assets/og-post1.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..600;1,8..60,400..500&display=swap" />
   <link rel="stylesheet" href="assets/style.css" />
   <script>
     (function () {
-      const saved = localStorage.getItem("theme");
-      if (saved) document.documentElement.setAttribute("data-theme", saved);
-      else if (window.matchMedia("(prefers-color-scheme: dark)").matches)
+      if (localStorage.getItem("theme") === "dark") {
         document.documentElement.setAttribute("data-theme", "dark");
+      }
     })();
     function toggleTheme() {
-      const cur = document.documentElement.getAttribute("data-theme");
-      const next = cur === "dark" ? "light" : "dark";
-      document.documentElement.setAttribute("data-theme", next);
-      localStorage.setItem("theme", next);
+      var isDark = document.documentElement.getAttribute("data-theme") === "dark";
+      if (isDark) {
+        document.documentElement.removeAttribute("data-theme");
+        localStorage.setItem("theme", "light");
+      } else {
+        document.documentElement.setAttribute("data-theme", "dark");
+        localStorage.setItem("theme", "dark");
+      }
     }
   </script>
 </head>
 <body>
-  <header class="site-header">
-    <div class="wrap header-inner">
-      <a class="site-brand" href="index.html">Phail Sharq <span>@whoekage</span></a>
-      <nav class="site-nav">
-        <a href="index.html" class="active">Notes</a>
-        <a href="about.html">About</a>
-        <a href="https://github.com/whoekage" target="_blank" rel="noopener">GitHub</a>
-        <button class="theme-btn" type="button" onclick="toggleTheme()">Theme</button>
-      </nav>
+  <header class="masthead">
+    <div class="wrap">
+      <div class="masthead-inner">
+        <a class="masthead-brand" href="index.html">
+          <span>Phail Sharq</span>
+          <span class="brand-dot">&middot;</span>
+          <span class="brand-loc">Almaty</span>
+        </a>
+        <nav class="masthead-nav" aria-label="Primary">
+          <a href="index.html" class="active">Notes</a>
+          <a href="about.html">About</a>
+          <a href="https://github.com/whoekage/single-gpu-moe" target="_blank" rel="noopener">Code</a>
+          <a href="rss.xml">RSS</a>
+          <button class="theme-toggle" type="button" onclick="toggleTheme()" aria-label="Toggle Paper / Ink theme">
+            <span class="mode-paper">Paper</span><span class="mode-sep">/</span><span class="mode-ink">Ink</span>
+          </button>
+        </nav>
+      </div>
     </div>
   </header>
 
   <main class="wrap">
-    <h1>Research Notes</h1>
-    <p class="lead">
-      Independent ML systems research from a single 24 GiB RTX 4090: custom vector-quantization CUDA kernels for <code>llama.cpp</code>,
-      long-context MoE inference, verifiable coding RL, and Lean 4 proofs.
-    </p>
+    <section class="hero-intro">
+      <p class="kicker">Independent ML Systems Research &middot; @whoekage</p>
+      <h1>Research Notes</h1>
+      <p class="lead">
+        Empirical systems work from a single 24 GiB RTX 4090: custom vector-quantization CUDA kernels for
+        <code>llama.cpp</code>, long-context MoE inference, verifiable coding RL, and Lean 4 proofs.
+      </p>
+    </section>
 
+    <!-- Interactive RTX 4090 VRAM Memory Bar Specimen -->
+    <section class="specimen" id="vram-specimen" data-state="ok" aria-label="Interactive RTX 4090 24,564 MiB VRAM Memory Specimen">
+      <div class="specimen-head">
+        <span class="specimen-title">Hardware Specimen &middot; 1&times; RTX 4090 (24,564 MiB)</span>
+        <span class="specimen-sub">LLAMA_GRAPH_SLOTS=1 &middot; Measured Budget</span>
+      </div>
+
+      <div class="specimen-tabs" role="tablist" aria-label="Model VRAM profiles">
+        <button class="specimen-tab" type="button" role="tab" aria-selected="false" data-profile="q4">
+          Q4_K_M @ 95K <span class="tab-val is-oom">[OOM]</span>
+        </button>
+        <button class="specimen-tab" type="button" role="tab" aria-selected="true" data-profile="vq4">
+          VQ4 + RL @ 95K <span class="tab-val is-ok">[16,492 MiB]</span>
+        </button>
+        <button class="specimen-tab" type="button" role="tab" aria-selected="false" data-profile="qwen4">
+          Qwen4-35B VQ4 @ 131K <span class="tab-val is-ok">[17,411 MiB]</span>
+        </button>
+      </div>
+
+      <div class="specimen-bar-shell">
+        <div class="specimen-ceiling" aria-hidden="true">
+          <span class="specimen-ceiling-label">24,564 MiB ceiling</span>
+        </div>
+        <div class="specimen-track" role="img" aria-label="Proportional VRAM allocation bar">
+          <div class="seg seg-weights" id="seg-weights" style="width: 37.2%;"></div>
+          <div class="seg seg-kv" id="seg-kv" style="width: 24.6%;"></div>
+          <div class="seg seg-free" id="seg-free" style="width: 30.2%;"></div>
+          <div class="seg seg-oom" id="seg-oom" style="width: 0%;"></div>
+        </div>
+      </div>
+
+      <div class="specimen-legend">
+        <span class="legend-item"><span class="swatch swatch-weights"></span>GPU Weights</span>
+        <span class="legend-item"><span class="swatch swatch-kv"></span>KV Cache &amp; Graph Slots</span>
+        <span class="legend-item"><span class="swatch swatch-free"></span>Free Headroom</span>
+        <span class="legend-item"><span class="swatch swatch-oom"></span>OOM Overflow</span>
+      </div>
+
+      <div class="specimen-metrics">
+        <div class="metric-cell">
+          <div class="metric-label">Decode / Status</div>
+          <div class="metric-value is-status" id="m-speed">111.0 tok/s @ 95K</div>
+        </div>
+        <div class="metric-cell">
+          <div class="metric-label">GPU Weights</div>
+          <div class="metric-value" id="m-weights">10.42 GB (&minus;41%)</div>
+        </div>
+        <div class="metric-cell">
+          <div class="metric-label">Peak VRAM</div>
+          <div class="metric-value" id="m-vram">16,492 MiB</div>
+        </div>
+        <div class="metric-cell">
+          <div class="metric-label">Headroom</div>
+          <div class="metric-value is-status" id="m-headroom">+7.9 GiB free</div>
+        </div>
+      </div>
+
+      <p class="specimen-caption" id="m-note">
+        26B MoE compressed with custom VQ4_10/12 CUDA kernels + offline-merged RL adapter: keeps LLAMA_GRAPH_SLOTS=1 alive at 95K for +25.6% faster decode and 94.5% HumanEval+.
+      </p>
+    </section>
+
+    <p class="section-label">Published Index</p>
     <ul class="post-list">
       <li class="post-item">
-        <span class="post-date">2026-12-14</span>
-        <a class="post-title" href="posts/single-4090-vq4-moe-95k.html">
-          Squeezing a 26B MoE Reasoning Agent into 10.4 GB &amp; 95K Context on a Single RTX 4090
-        </a>
-        <p class="post-excerpt">
-          Custom 2.5–3.75 bpw VQ4 CUDA kernels (<code>MMVQ</code> + <code>MMQ</code>), a 74-line <code>LLAMA_GRAPH_SLOTS=1</code>
-          patch that unlocks +25.6% faster decode at 95K context, Lean 4 bit-packing proofs, and why early quantized reasoning models
-          fail on code due to on-policy stopping-hazard drift (&Delta; &approx; &minus;0.35 nats).
-        </p>
-        <div class="tags">
-          <span class="tag">llama.cpp</span>
-          <span class="tag">cuda</span>
-          <span class="tag">vq4</span>
-          <span class="tag">moe</span>
-          <span class="tag">lean4</span>
-          <span class="tag">rl</span>
+        <div class="post-meta-col">
+          <span class="post-index">Note 01</span>
+          <time datetime="2026-12-14">2026-12-14</time>
+        </div>
+        <div>
+          <a class="post-title" href="posts/single-4090-vq4-moe-95k.html">
+            Squeezing a 26B MoE Reasoning Agent into 10.4 GB &amp; 95K Context on a Single RTX 4090
+          </a>
+          <p class="post-excerpt">
+            Custom 2.5&ndash;3.75 bpw VQ4 CUDA kernels (<code>MMVQ</code> + <code>MMQ</code>), a 74-line <code>LLAMA_GRAPH_SLOTS=1</code>
+            patch that unlocks +25.6% faster decode at 95K context, Lean 4 bit-packing proofs, and why early quantized reasoning models
+            fail on code due to on-policy stopping-hazard drift (&Delta; &approx; &minus;0.35 nats).
+          </p>
+          <div class="post-topics" aria-label="Topics">
+            <span>llama.cpp</span>
+            <span>cuda</span>
+            <span>vq4</span>
+            <span>moe</span>
+            <span>lean 4</span>
+            <span>rl</span>
+          </div>
         </div>
       </li>
     </ul>
 
-    <div class="callout">
-      <strong>Upcoming notes in this series:</strong>
-      <ul style="margin-top:8px; margin-bottom:0;">
-        <li><strong>Post #2:</strong> Open-sourcing our Docker-sandboxed coding/agent eval suite (<code>dev/test/sealed</code>) &amp; why early on-policy RL beat SFT by +12 pp mostly via token budgeting.</li>
-        <li><strong>Post #3:</strong> 84 Lean 4 theorems + 12 pre-registered experiments on Shared KV-Banks for looped transformers (plus native C++ MoE/Engram X-Ray traces).</li>
+    <div class="editorial-note">
+      <p class="editorial-note-title">Forthcoming in this series</p>
+      <ul>
+        <li><strong>Note 02:</strong> Open-sourcing our Docker-sandboxed coding/agent eval suite (<code>dev/test/sealed</code>) &amp; why early on-policy RL beat SFT by +12 pp mostly via token budgeting.</li>
+        <li><strong>Note 03:</strong> 84 Lean 4 theorems + 12 pre-registered experiments on Shared KV-Banks for looped transformers (plus native C++ MoE/Engram X-Ray traces).</li>
       </ul>
     </div>
   </main>
@@ -91,5 +177,61 @@
     <span>&copy; 2026 Phail Sharq (<a href="https://github.com/whoekage">@whoekage</a>)</span>
     <span><a href="about.html">About &amp; Compute Grants</a> &middot; <a href="rss.xml">RSS</a> &middot; <a href="https://github.com/whoekage">GitHub</a></span>
   </footer>
+
+  <script>
+    (function () {
+      var PROFILES = {
+        q4: {
+          state: "oom",
+          w: 62.7, kv: 29.3, free: 0, oom: 6.5,
+          speed: "cudaMalloc failed @ 24,564 MiB",
+          weights: "17.56 GB (16,747 MiB)",
+          vram: "OOM (+378.19 MiB)",
+          headroom: "0 MiB (88.4 tok/s slots=0)",
+          note: "26B MoE Q4_K_M baseline hits cudaMalloc failed (allocating 378.19 MiB) at 95,244 tokens with LLAMA_GRAPH_SLOTS=1; disabling graph slots drops decode to 88.4 tok/s."
+        },
+        vq4: {
+          state: "ok",
+          w: 37.2, kv: 24.6, free: 30.2, oom: 0,
+          speed: "111.0 tok/s @ 95K",
+          weights: "10.42 GB (\u221241%)",
+          vram: "16,492 MiB",
+          headroom: "+7.9 GiB free",
+          note: "26B MoE compressed with custom VQ4_10/12 CUDA kernels + offline-merged RL adapter: keeps LLAMA_GRAPH_SLOTS=1 alive at 95K for +25.6% faster decode and 94.5% HumanEval+."
+        },
+        qwen4: {
+          state: "ok",
+          w: 51.3, kv: 14.0, free: 26.7, oom: 0,
+          speed: "195\u2013206 tok/s (MTP)",
+          weights: "14.35 GB (\u22125.0 GB)",
+          vram: "17,411 MiB @ 131K",
+          headroom: "+7.0 GiB free",
+          note: "Cross-architecture transfer to Qwen4-35B-A3B with zero C++ edits: 17,411 MiB VRAM at 131K context, 195\u2013206 tok/s median/max with MTP, and 77.8% GPQA Diamond."
+        }
+      };
+      var root = document.getElementById("vram-specimen");
+      var tabs = root.querySelectorAll(".specimen-tab");
+      function select(key) {
+        var p = PROFILES[key];
+        if (!p) return;
+        root.setAttribute("data-state", p.state);
+        tabs.forEach(function (t) {
+          t.setAttribute("aria-selected", t.getAttribute("data-profile") === key ? "true" : "false");
+        });
+        document.getElementById("seg-weights").style.width = p.w + "%";
+        document.getElementById("seg-kv").style.width = p.kv + "%";
+        document.getElementById("seg-free").style.width = p.free + "%";
+        document.getElementById("seg-oom").style.width = p.oom + "%";
+        document.getElementById("m-speed").textContent = p.speed;
+        document.getElementById("m-weights").textContent = p.weights;
+        document.getElementById("m-vram").textContent = p.vram;
+        document.getElementById("m-headroom").textContent = p.headroom;
+        document.getElementById("m-note").textContent = p.note;
+      }
+      tabs.forEach(function (t) {
+        t.addEventListener("click", function () { select(t.getAttribute("data-profile")); });
+      });
+    })();
+  </script>
 </body>
 </html>

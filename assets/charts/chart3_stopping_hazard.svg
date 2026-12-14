@@ -1,73 +1,101 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 400" width="100%" role="img" aria-label="Empirical thinking-length survival curves on held-out code prompts">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 412" width="100%" role="img" aria-label="Empirical thinking-length survival curves on held-out code prompts">
 
   <style>
-    .bg { fill: #ffffff; }
-    .panel { fill: #fafafa; stroke: #e5e7eb; stroke-width: 1; rx: 8; }
-    .title { font: 700 15px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #111827; }
-    .subtitle { font: 400 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #4b5563; }
-    .axis-label { font: 600 11.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #374151; }
-    .tick { font: 400 10.5px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #6b7280; }
-    .val { font: 600 10.5px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #111827; }
-    .val-red { font: 700 10.5px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #b91c1c; }
-    .val-green { font: 700 10.5px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #047857; }
-    .grid { stroke: #e5e7eb; stroke-width: 1; stroke-dasharray: 3,3; }
-    .axis { stroke: #9ca3af; stroke-width: 1.2; }
-    .legend { font: 500 11px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #374151; }
-    .note { font: 400 10.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #4b5563; }
-    .callout-bg { fill: #fffbeb; stroke: #f59e0b; stroke-width: 1.2; rx: 6; }
-    .callout-txt { font: 500 10.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #78350f; }
+    .bg { fill: #faf8f4; }
+    .rule-ink { stroke: #181715; stroke-width: 1.5; }
+    .rule-thin { stroke: #e2ddd3; stroke-width: 1; }
+    .rule-div { stroke: #e2ddd3; stroke-width: 1; }
+    .kicker { font: 600 10px "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 0.12em; fill: #b83b24; }
+    .title { font: 600 16.5px "Newsreader", "Source Serif 4", Georgia, serif; fill: #181715; }
+    .subtitle { font: 400 12px "Source Serif 4", "Newsreader", Georgia, serif; fill: #5c5952; }
+    .panel-tag { font: 600 10.5px "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace; fill: #b83b24; }
+    .panel-title { font: 600 13px "Newsreader", "Source Serif 4", Georgia, serif; fill: #181715; }
+    .section-hdr { font: 600 9.5px "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 0.1em; fill: #5c5952; }
+    .axis-label { font: 500 10.5px "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace; fill: #5c5952; }
+    .tick { font: 400 10px "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace; fill: #5c5952; }
+    .val { font: 600 10px "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace; fill: #181715; }
+    .val-vermilion { font: 600 10px "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace; fill: #b83b24; }
+    .val-teal { font: 600 10px "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace; fill: #1b5e57; }
+    .val-ochre { font: 600 10px "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace; fill: #a66d1f; }
+    .val-slate { font: 600 10px "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace; fill: #2c3e50; }
+    .grid { stroke: #e2ddd3; stroke-width: 0.85; }
+    .axis { stroke: #181715; stroke-width: 1; }
+    .legend { font: 500 10.5px "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace; fill: #181715; }
+    .legend-serif { font: 600 11.5px "Newsreader", "Source Serif 4", Georgia, serif; fill: #181715; }
+    .note { font: 400 10px "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace; fill: #5c5952; }
+    .note-serif { font: italic 11.5px "Newsreader", "Source Serif 4", Georgia, serif; fill: #5c5952; }
+    .ann-hdr { font: 600 10px "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 0.06em; }
+    .ann-txt { font: 400 10px "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace; fill: #181715; }
   </style>
 
-<rect class="bg" x="0" y="0" width="920" height="400" rx="10"/>
-<text class="title" x="24" y="30">Why Early Quantized Reasoning Models Fail on Code: Stopping-Hazard Drift</text>
-<text class="subtitle" x="24" y="49">Empirical survival S(t) = P(thinking tokens &gt; t) on held-out code prompts (n = 45, T = 4096). Source: eval/out/traj/*.jsonl.</text>
-<rect class="panel" x="20" y="66" width="880" height="314"/>
-<line class="grid" x1="84" y1="328.0" x2="644" y2="328.0"/>
-<text class="tick" x="76" y="332.0" text-anchor="end">0%</text>
-<line class="grid" x1="84" y1="281.6" x2="644" y2="281.6"/>
-<text class="tick" x="76" y="285.6" text-anchor="end">20%</text>
-<line class="grid" x1="84" y1="235.2" x2="644" y2="235.2"/>
-<text class="tick" x="76" y="239.2" text-anchor="end">40%</text>
-<line class="grid" x1="84" y1="188.8" x2="644" y2="188.8"/>
-<text class="tick" x="76" y="192.8" text-anchor="end">60%</text>
-<line class="grid" x1="84" y1="142.4" x2="644" y2="142.4"/>
-<text class="tick" x="76" y="146.4" text-anchor="end">80%</text>
-<line class="grid" x1="84" y1="96.0" x2="644" y2="96.0"/>
-<text class="tick" x="76" y="100.0" text-anchor="end">100%</text>
-<line class="grid" x1="84.0" y1="96" x2="84.0" y2="328"/>
-<text class="tick" x="84.0" y="344" text-anchor="middle">0</text>
-<line class="grid" x1="154.0" y1="96" x2="154.0" y2="328"/>
-<text class="tick" x="154.0" y="344" text-anchor="middle">512</text>
-<line class="grid" x1="224.0" y1="96" x2="224.0" y2="328"/>
-<text class="tick" x="224.0" y="344" text-anchor="middle">1024</text>
-<line class="grid" x1="364.0" y1="96" x2="364.0" y2="328"/>
-<text class="tick" x="364.0" y="344" text-anchor="middle">2048</text>
-<line class="grid" x1="504.0" y1="96" x2="504.0" y2="328"/>
-<text class="tick" x="504.0" y="344" text-anchor="middle">3072</text>
-<line class="grid" x1="644.0" y1="96" x2="644.0" y2="328"/>
-<text class="tick" x="644.0" y="344" text-anchor="middle">4096</text>
-<line class="axis" x1="84" y1="328" x2="644" y2="328"/>
-<line class="axis" x1="84" y1="96" x2="84" y2="328"/>
-<text class="axis-label" transform="rotate(-90 42 212)" x="42" y="212" text-anchor="middle">Still Thinking S(t)</text>
-<text class="note" x="364.0" y="364" text-anchor="middle">Thinking Tokens Before Closing &lt;/thinking&gt; (budget T = 4096)</text>
-<line x1="84" y1="212.0" x2="644" y2="212.0" stroke="#9ca3af" stroke-width="1" stroke-dasharray="2,3"/>
-<polyline fill="none" stroke="#2563eb" stroke-width="2.8" points="84.0,96.0 94.0,96.0 94.0,101.2 96.3,101.2 96.3,106.3 97.5,106.3 97.5,111.5 97.8,111.5 97.8,116.6 98.4,116.6 98.4,121.8 99.3,121.8 99.3,126.9 99.4,126.9 99.4,132.1 99.7,132.1 99.7,137.2 99.9,137.2 99.9,142.4 101.0,142.4 101.0,147.6 102.5,147.6 102.5,152.7 104.1,152.7 104.1,157.9 104.8,157.9 104.8,163.0 105.2,163.0 105.2,168.2 105.9,168.2 105.9,173.3 106.7,173.3 106.7,178.5 107.4,178.5 107.4,183.6 109.7,183.6 109.7,188.8 109.8,188.8 109.8,194.0 110.8,194.0 110.8,199.1 110.9,199.1 110.9,204.3 116.8,204.3 116.8,209.4 117.4,209.4 117.4,214.6 117.4,214.6 117.4,219.7 119.1,219.7 119.1,224.9 119.4,224.9 119.4,230.0 122.3,230.0 122.3,235.2 125.6,235.2 125.6,240.4 130.3,240.4 130.3,245.5 130.8,245.5 130.8,250.7 136.2,250.7 136.2,255.8 137.2,255.8 137.2,261.0 141.1,261.0 141.1,266.1 145.1,266.1 145.1,271.3 145.5,271.3 145.5,276.4 147.6,276.4 147.6,281.6 148.5,281.6 148.5,286.8 154.7,286.8 154.7,291.9 156.5,291.9 156.5,297.1 157.8,297.1 157.8,302.2 160.4,302.2 160.4,307.4 202.7,307.4 202.7,312.5 224.4,312.5 224.4,317.7 263.2,317.7 263.2,322.8 644.0,322.8 644.0,322.8"/>
-<polyline fill="none" stroke="#dc2626" stroke-width="2.6" points="84.0,96.0 95.3,96.0 95.3,101.2 97.5,101.2 97.5,106.3 99.0,106.3 99.0,111.5 102.0,111.5 102.0,116.6 103.8,116.6 103.8,121.8 105.5,121.8 105.5,126.9 105.5,126.9 105.5,132.1 105.9,132.1 105.9,137.2 107.2,137.2 107.2,142.4 107.4,142.4 107.4,147.6 108.9,147.6 108.9,152.7 110.0,152.7 110.0,157.9 110.7,157.9 110.7,163.0 112.0,163.0 112.0,168.2 112.2,168.2 112.2,173.3 114.9,173.3 114.9,178.5 116.0,178.5 116.0,183.6 116.3,183.6 116.3,188.8 116.4,188.8 116.4,194.0 119.5,194.0 119.5,199.1 124.1,199.1 124.1,204.3 126.2,204.3 126.2,209.4 129.1,209.4 129.1,214.6 131.7,214.6 131.7,219.7 137.0,219.7 137.0,224.9 140.9,224.9 140.9,230.0 143.9,230.0 143.9,235.2 145.8,235.2 145.8,240.4 153.3,240.4 153.3,245.5 168.9,245.5 168.9,250.7 174.0,250.7 174.0,255.8 223.3,255.8 223.3,261.0 235.1,261.0 235.1,266.1 258.3,266.1 258.3,271.3 274.3,271.3 274.3,276.4 290.6,276.4 290.6,281.6 313.7,281.6 313.7,286.8 335.4,286.8 335.4,291.9 368.8,291.9 368.8,297.1 377.9,297.1 377.9,302.2 381.9,302.2 381.9,307.4 644.0,307.4 644.0,312.5 644.0,317.7 644.0,322.8 644.0,307.4"/>
-<polyline fill="none" stroke="#d97706" stroke-width="2.4" points="84.0,96.0 99.0,96.0 99.0,101.2 99.4,101.2 99.4,106.3 100.4,106.3 100.4,111.5 101.1,111.5 101.1,116.6 101.2,116.6 101.2,121.8 101.5,121.8 101.5,126.9 106.1,126.9 106.1,132.1 106.3,132.1 106.3,137.2 107.1,137.2 107.1,142.4 108.6,142.4 108.6,147.6 109.8,147.6 109.8,152.7 110.8,152.7 110.8,157.9 111.1,157.9 111.1,163.0 113.1,163.0 113.1,168.2 113.3,168.2 113.3,173.3 114.1,173.3 114.1,178.5 115.9,178.5 115.9,183.6 116.5,183.6 116.5,188.8 116.7,188.8 116.7,194.0 117.8,194.0 117.8,199.1 127.8,199.1 127.8,204.3 133.4,204.3 133.4,209.4 134.3,209.4 134.3,214.6 136.6,214.6 136.6,219.7 136.8,219.7 136.8,224.9 140.9,224.9 140.9,230.0 141.0,230.0 141.0,235.2 144.3,235.2 144.3,240.4 168.6,240.4 168.6,245.5 171.2,245.5 171.2,250.7 172.0,250.7 172.0,255.8 174.9,255.8 174.9,261.0 184.2,261.0 184.2,266.1 195.0,266.1 195.0,271.3 219.8,271.3 219.8,276.4 247.9,276.4 247.9,281.6 248.9,281.6 248.9,286.8 251.8,286.8 251.8,291.9 278.3,291.9 278.3,297.1 372.8,297.1 372.8,302.2 451.0,302.2 451.0,307.4 512.3,307.4 512.3,312.5 644.0,312.5 644.0,317.7 644.0,322.8 644.0,312.5"/>
-<text class="axis-label" x="662" y="110">Empirical Stats (code, n=45)</text>
-<line x1="662" y1="128" x2="682" y2="128" stroke="#2563eb" stroke-width="2.8"/>
-<text class="legend" x="688" y="132">Reference Q4_K_M</text>
-<text class="tick" x="688" y="147">med 244 · mean 397 · unclosed 1/45</text>
-<line x1="662" y1="172" x2="682" y2="172" stroke="#dc2626" stroke-width="2.6"/>
-<text class="legend" x="688" y="176">Early 8 GB VQ (V2)</text>
-<text class="tick" x="688" y="191">med 330 · mean 910 · unclosed 4/45</text>
-<line x1="662" y1="216" x2="682" y2="216" stroke="#d97706" stroke-width="2.4"/>
-<text class="legend" x="688" y="220">8 GB VQ + Chat SFT (V2c)</text>
-<text class="tick" x="688" y="235">med 368 · mean 823 · unclosed 3/45</text>
-<rect class="callout-bg" x="662" y="266" width="222" height="94"/>
-<text class="callout-txt" x="672" y="284" style="font-weight:700">Key Control (Teacher Forcing)</text>
-<text class="callout-txt" x="672" y="301">Hazard ratio ρ = 0.63 [0.41, 0.90]</text>
-<text class="callout-txt" x="672" y="317">On-policy shift: Δ ≈ −0.35 nats</text>
-<text class="callout-txt" x="672" y="333">Teacher-forced p_end: 0.736 vs 0.635</text>
-<text class="callout-txt" x="672" y="349">→ On-policy state drift, not logit bias!</text>
+<rect class="bg" x="0" y="0" width="920" height="412"/>
+<line class="rule-ink" x1="16" y1="10" x2="904" y2="10"/>
+<text class="kicker" x="16" y="31">FIG. 03</text>
+<text class="title" x="78" y="31">Why Quantized Reasoning Models Fail on Code: Stopping-Hazard Drift</text>
+<text class="subtitle" x="16" y="50">Empirical survival S(t) = P(thinking tokens &gt; t) on held-out code prompts (n = 45, budget T = 4096). Source: eval/out/traj/*.jsonl.</text>
+<line class="rule-thin" x1="16" y1="63" x2="904" y2="63"/>
+<line class="rule-div" x1="636" y1="78" x2="636" y2="392"/>
+<text class="tick" x="64" y="339.5" text-anchor="end">0%</text>
+<line class="grid" x1="72" y1="288.0" x2="612" y2="288.0"/>
+<text class="tick" x="64" y="291.5" text-anchor="end">20%</text>
+<line class="grid" x1="72" y1="240.0" x2="612" y2="240.0"/>
+<text class="tick" x="64" y="243.5" text-anchor="end">40%</text>
+<line class="grid" x1="72" y1="192.0" x2="612" y2="192.0"/>
+<text class="tick" x="64" y="195.5" text-anchor="end">60%</text>
+<line class="grid" x1="72" y1="144.0" x2="612" y2="144.0"/>
+<text class="tick" x="64" y="147.5" text-anchor="end">80%</text>
+<line class="grid" x1="72" y1="96.0" x2="612" y2="96.0"/>
+<text class="tick" x="64" y="99.5" text-anchor="end">100%</text>
+<text class="tick" x="72.0" y="352" text-anchor="middle">0</text>
+<line class="grid" x1="139.5" y1="96" x2="139.5" y2="336"/>
+<text class="tick" x="139.5" y="352" text-anchor="middle">512</text>
+<line class="grid" x1="207.0" y1="96" x2="207.0" y2="336"/>
+<text class="tick" x="207.0" y="352" text-anchor="middle">1024</text>
+<line class="grid" x1="342.0" y1="96" x2="342.0" y2="336"/>
+<text class="tick" x="342.0" y="352" text-anchor="middle">2048</text>
+<line class="grid" x1="477.0" y1="96" x2="477.0" y2="336"/>
+<text class="tick" x="477.0" y="352" text-anchor="middle">3072</text>
+<line class="grid" x1="612.0" y1="96" x2="612.0" y2="336"/>
+<text class="tick" x="612.0" y="352" text-anchor="middle">4096</text>
+<line class="axis" x1="72" y1="336" x2="612" y2="336"/>
+<line class="axis" x1="72" y1="96" x2="72" y2="336"/>
+<text class="axis-label" transform="rotate(-90 32 216)" x="32" y="216" text-anchor="middle">Still Thinking S(t)</text>
+<text class="note" x="342.0" y="374" text-anchor="middle">Thinking Tokens Before Closing &lt;/thinking&gt; (budget T = 4096)</text>
+<line x1="72" y1="216.0" x2="612" y2="216.0" stroke="#c9c2b5" stroke-width="1" stroke-dasharray="3,3"/>
+<text class="note" x="608" y="211.0" text-anchor="end">median S(t) = 50%</text>
+<polyline fill="none" stroke="#2c3e50" stroke-width="2.4" points="72.0,96.0 81.6,96.0 81.6,101.3 83.9,101.3 83.9,106.7 85.1,106.7 85.1,112.0 85.3,112.0 85.3,117.3 85.8,117.3 85.8,122.7 86.8,122.7 86.8,128.0 86.9,128.0 86.9,133.3 87.2,133.3 87.2,138.7 87.3,138.7 87.3,144.0 88.3,144.0 88.3,149.3 89.8,149.3 89.8,154.7 91.4,154.7 91.4,160.0 92.0,160.0 92.0,165.3 92.4,165.3 92.4,170.7 93.1,170.7 93.1,176.0 93.9,176.0 93.9,181.3 94.5,181.3 94.5,186.7 96.8,186.7 96.8,192.0 96.9,192.0 96.9,197.3 97.8,197.3 97.8,202.7 98.0,202.7 98.0,208.0 103.6,208.0 103.6,213.3 104.2,213.3 104.2,218.7 104.2,218.7 104.2,224.0 105.9,224.0 105.9,229.3 106.1,229.3 106.1,234.7 108.9,234.7 108.9,240.0 112.1,240.0 112.1,245.3 116.7,245.3 116.7,250.7 117.1,250.7 117.1,256.0 122.4,256.0 122.4,261.3 123.3,261.3 123.3,266.7 127.1,266.7 127.1,272.0 130.9,272.0 130.9,277.3 131.3,277.3 131.3,282.7 133.3,282.7 133.3,288.0 134.2,288.0 134.2,293.3 140.2,293.3 140.2,298.7 141.9,298.7 141.9,304.0 143.2,304.0 143.2,309.3 145.7,309.3 145.7,314.7 186.4,314.7 186.4,320.0 207.4,320.0 207.4,325.3 244.8,325.3 244.8,330.7 612.0,330.7 612.0,330.7"/>
+<polyline fill="none" stroke="#b83b24" stroke-width="2.4" points="72.0,96.0 82.9,96.0 82.9,101.3 85.1,101.3 85.1,106.7 86.5,106.7 86.5,112.0 89.4,112.0 89.4,117.3 91.1,117.3 91.1,122.7 92.7,122.7 92.7,128.0 92.7,128.0 92.7,133.3 93.1,133.3 93.1,138.7 94.4,138.7 94.4,144.0 94.5,144.0 94.5,149.3 96.0,149.3 96.0,154.7 97.0,154.7 97.0,160.0 97.7,160.0 97.7,165.3 99.0,165.3 99.0,170.7 99.2,170.7 99.2,176.0 101.8,176.0 101.8,181.3 102.8,181.3 102.8,186.7 103.1,186.7 103.1,192.0 103.2,192.0 103.2,197.3 106.3,197.3 106.3,202.7 110.6,202.7 110.6,208.0 112.7,208.0 112.7,213.3 115.5,213.3 115.5,218.7 118.0,218.7 118.0,224.0 123.2,224.0 123.2,229.3 126.8,229.3 126.8,234.7 129.7,234.7 129.7,240.0 131.6,240.0 131.6,245.3 138.8,245.3 138.8,250.7 153.9,250.7 153.9,256.0 158.7,256.0 158.7,261.3 206.3,261.3 206.3,266.7 217.7,266.7 217.7,272.0 240.1,272.0 240.1,277.3 255.5,277.3 255.5,282.7 271.2,282.7 271.2,288.0 293.5,288.0 293.5,293.3 314.4,293.3 314.4,298.7 346.6,298.7 346.6,304.0 355.4,304.0 355.4,309.3 359.3,309.3 359.3,314.7 612.0,314.7 612.0,320.0 612.0,325.3 612.0,330.7 612.0,314.7"/>
+<polyline fill="none" stroke="#a66d1f" stroke-width="2.1" points="72.0,96.0 86.5,96.0 86.5,101.3 86.9,101.3 86.9,106.7 87.8,106.7 87.8,112.0 88.5,112.0 88.5,117.3 88.6,117.3 88.6,122.7 88.9,122.7 88.9,128.0 93.4,128.0 93.4,133.3 93.5,133.3 93.5,138.7 94.3,138.7 94.3,144.0 95.7,144.0 95.7,149.3 96.9,149.3 96.9,154.7 97.8,154.7 97.8,160.0 98.1,160.0 98.1,165.3 100.1,165.3 100.1,170.7 100.2,170.7 100.2,176.0 101.0,176.0 101.0,181.3 102.7,181.3 102.7,186.7 103.4,186.7 103.4,192.0 103.5,192.0 103.5,197.3 104.6,197.3 104.6,202.7 114.2,202.7 114.2,208.0 119.6,208.0 119.6,213.3 120.5,213.3 120.5,218.7 122.8,218.7 122.8,224.0 122.9,224.0 122.9,229.3 126.8,229.3 126.8,234.7 127.0,234.7 127.0,240.0 130.1,240.0 130.1,245.3 153.6,245.3 153.6,250.7 156.1,250.7 156.1,256.0 156.9,256.0 156.9,261.3 159.7,261.3 159.7,266.7 168.6,266.7 168.6,272.0 179.1,272.0 179.1,277.3 202.9,277.3 202.9,282.7 230.1,282.7 230.1,288.0 231.0,288.0 231.0,293.3 233.8,293.3 233.8,298.7 259.3,298.7 259.3,304.0 350.4,304.0 350.4,309.3 425.8,309.3 425.8,314.7 485.0,314.7 485.0,320.0 612.0,320.0 612.0,325.3 612.0,330.7 612.0,320.0"/>
+<line x1="214.4" y1="260.4" x2="234.1" y2="241.6" stroke="#b83b24" stroke-width="0.9"/>
+<text class="val-vermilion" x="238.1" y="237.6">Early VQ (V2) — heavy tail</text>
+<text class="note" x="238.1" y="250.6">4/45 (8.9%) never close by T=4096</text>
+<line x1="391.0" y1="307.7" x2="416.0" y2="281.4" stroke="#a66d1f" stroke-width="0.9"/>
+<text class="val-ochre" x="420.0" y="278.4">VQ + Chat SFT (V2c)</text>
+<circle cx="612.0" cy="330.7" r="3.2" fill="#2c3e50"/>
+<circle cx="612.0" cy="314.7" r="3.2" fill="#b83b24"/>
+<circle cx="612.0" cy="320.0" r="3.2" fill="#a66d1f"/>
+<text class="section-hdr" x="652" y="92">EMPIRICAL SUMMARY (CODE, n = 45)</text>
+<line class="rule-thin" x1="652" y1="100" x2="904" y2="100"/>
+<line x1="652" y1="116" x2="670" y2="116" stroke="#2c3e50" stroke-width="2.4"/>
+<text class="legend-serif" x="677" y="120">Reference Q4_K_M</text>
+<text class="tick" x="677" y="136">med <tspan class="val-slate">244</tspan> · mean <tspan class="val-slate">397</tspan> · tail <tspan class="val-slate">1/45</tspan></text>
+<line class="rule-thin" x1="652" y1="148" x2="904" y2="148"/>
+<line x1="652" y1="162" x2="670" y2="162" stroke="#b83b24" stroke-width="2.4"/>
+<text class="legend-serif" x="677" y="166">Early 8 GB VQ (V2)</text>
+<text class="tick" x="677" y="182">med <tspan class="val-vermilion">330</tspan> · mean <tspan class="val-vermilion">910</tspan> · tail <tspan class="val-vermilion">4/45</tspan></text>
+<line class="rule-thin" x1="652" y1="194" x2="904" y2="194"/>
+<line x1="652" y1="208" x2="670" y2="208" stroke="#a66d1f" stroke-width="2.1"/>
+<text class="legend-serif" x="677" y="212">8 GB VQ + Chat SFT (V2c)</text>
+<text class="tick" x="677" y="228">med <tspan class="val-ochre">368</tspan> · mean <tspan class="val-ochre">823</tspan> · tail <tspan class="val-ochre">3/45</tspan></text>
+<line x1="652" y1="270" x2="652" y2="378" stroke="#b83b24" stroke-width="2"/>
+<text class="ann-hdr" x="662" y="281" fill="#b83b24">TEACHER-FORCING CONTROL</text>
+<text class="note" x="662" y="301">Hazard ratio</text>
+<text class="ann-txt" x="748" y="301">ρ = 0.63 [0.41, 0.90]</text>
+<text class="note" x="662" y="318">On-policy Δ</text>
+<text class="ann-txt" x="748" y="318">−0.35 nats</text>
+<text class="note" x="662" y="335">Forced p_end</text>
+<text class="ann-txt" x="748" y="335">0.736 vs. 0.635</text>
+<text class="note-serif" x="662" y="357">Result: on-policy state drift,</text>
+<text class="note-serif" x="662" y="373">not a static logit bias.</text>
+<line class="rule-thin" x1="16" y1="402" x2="904" y2="402"/>
 </svg>

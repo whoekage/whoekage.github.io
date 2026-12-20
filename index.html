@@ -140,6 +140,31 @@
     <ul class="post-list">
       <li class="post-item">
         <div class="post-meta-col">
+          <span class="post-index">Note 02</span>
+          <time datetime="2026-12-20">2026-12-20</time>
+        </div>
+        <div>
+          <a class="post-title" href="posts/code-rl-validator-poisoning.html">
+            Silent Reward Poisoning in Code-RL: Two Public Dataset Defects and Three Reward-Grader Antipatterns
+          </a>
+          <p class="post-excerpt">
+            A 100% model-free, 32-second CPU audit of <code>newfacade/LeetCodeDataset</code> (<code>N = 2,641</code>) and
+            <code>open-r1/verifiable-coding-problems</code> (<code>N = 15,068</code>): single-reference <code>assert ==</code>
+            rejecting 39/39 valid alternative solvers on legal-only inputs, 736 named-parameter HTML <code>&lt;sup&gt;</code>
+            collapses, untyped <code>int</code> <code>math.isclose</code> false passes, optional-minus regex collateral, and
+            gated baseline-subtracted <code>R<sub>proc</sub></code> partial rewards.
+          </p>
+          <div class="post-topics" aria-label="Topics">
+            <span>code-rl</span>
+            <span>grpo / dapo</span>
+            <span>benchmarks</span>
+            <span>data hygiene</span>
+            <span>reproducibility</span>
+          </div>
+        </div>
+      </li>
+      <li class="post-item">
+        <div class="post-meta-col">
           <span class="post-index">Note 01</span>
           <time datetime="2026-12-14">2026-12-14</time>
         </div>
@@ -167,8 +192,8 @@
     <div class="editorial-note">
       <p class="editorial-note-title">Forthcoming in this series</p>
       <ul>
-        <li><strong>Note 02:</strong> Open-sourcing our Docker-sandboxed coding/agent eval suite (<code>dev/test/sealed</code>) &amp; why early on-policy RL beat SFT by +12 pp mostly via token budgeting.</li>
-        <li><strong>Note 03:</strong> 84 Lean 4 theorems + 12 pre-registered experiments on Shared KV-Banks for looped transformers (plus native C++ MoE/Engram X-Ray traces).</li>
+        <li><strong>Note 03:</strong> 131K-context SWA + speculative-decoding runtime mechanics for 30B hybrid MoE coding agents on a single 24 GiB RTX 4090, including our upstream <code>llama-server</code> reasoning-budget state-machine fix.</li>
+        <li><strong>Note 04:</strong> 84 Lean 4 theorems + 12 pre-registered experiments on Shared KV-Banks for looped transformers (plus native C++ MoE/Engram X-Ray traces).</li>
       </ul>
     </div>
   </main>

@@ -5,8 +5,15 @@
     <link>https://whoekage.github.io/</link>
     <description>Independent research notes on MoE quantization, custom CUDA kernels for llama.cpp, on-policy RL, and formal verification in Lean 4 on a single RTX 4090.</description>
     <language>en-us</language>
-    <lastBuildDate>Mon, 21 Dec 2026 07:00:00 +0000</lastBuildDate>
+    <lastBuildDate>Tue, 22 Dec 2026 00:55:00 +0000</lastBuildDate>
     <atom:link href="https://whoekage.github.io/rss.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Road to RSI #2: +6.2 pp, p = 0.039, Rejected — Then We Audited the Ruler</title>
+      <link>https://whoekage.github.io/posts/road-to-rsi-02-audited-ruler.html</link>
+      <guid isPermaLink="true">https://whoekage.github.io/posts/road-to-rsi-02-audited-ruler.html</guid>
+      <pubDate>Tue, 22 Dec 2026 00:55:00 +0000</pubDate>
+      <description>Why an observed 115/145 (+6.21 pp, 15W:6L) autonomous DAPO peak missed a strict FWER gate, how the agent legally unplugged its own off-policy watchdog under HOME=/tmp, and what an 8-boundary audit fixed before Season 3.1.</description>
+    </item>
     <item>
       <title>Road to RSI #1: What Actually Happens When an Uncensored 30B MoE Runs Its Own RL Loop Overnight on One RTX 4090</title>
       <link>https://whoekage.github.io/posts/road-to-rsi-01-zero-trust-4090.html</link>

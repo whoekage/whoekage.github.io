@@ -871,7 +871,8 @@ table.booktabs .val-good {
    Editorial SVG Figures (Seamless Paper / Warm Parchment Plate in Ink Mode)
    ========================================================================== */
 
-figure.chart {
+figure.chart,
+figure.full-plate {
   margin: 34px 0;
   padding: 18px 0 14px;
   background: transparent;
@@ -881,19 +882,42 @@ figure.chart {
   border-radius: 0;
 }
 
-figure.chart img {
+figure.chart img,
+figure.full-plate img {
   display: block;
   width: 100%;
   height: auto;
 }
 
-figure.chart figcaption {
+figure.chart figcaption,
+figure.full-plate figcaption {
   margin-top: 14px;
   font-family: var(--font-body);
   font-size: 0.88rem;
   color: var(--muted);
   line-height: 1.55;
-  max-width: 72ch;
+  max-width: 78ch;
+}
+
+details.full-plate {
+  margin: 22px 0 32px;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  padding: 12px 0;
+}
+
+details.full-plate > summary {
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--ink);
+  padding: 4px 0;
+}
+
+details.full-plate > summary:hover {
+  color: var(--accent);
 }
 
 figure.chart figcaption .fig-label {
@@ -1004,9 +1028,11 @@ aside.sidenote code {
     grid-column: 1;
   }
 
-  /* Full-width editorial plates for wide tables & SVG figures */
+  /* Full-width editorial plates for wide tables, interactive 3D canvases, collapsible ledgers & SVG figures */
   .article-grid > .table-wrap.full-plate,
-  .article-grid > figure.chart {
+  .article-grid > figure.chart,
+  .article-grid > figure.full-plate,
+  .article-grid > details.full-plate {
     grid-column: 1 / -1;
   }
 

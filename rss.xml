@@ -5,8 +5,15 @@
     <link>https://whoekage.github.io/</link>
     <description>Independent research notes on MoE quantization, custom CUDA kernels for llama.cpp, on-policy RL, and formal verification in Lean 4 on a single RTX 4090.</description>
     <language>en-us</language>
-    <lastBuildDate>Sun, 20 Dec 2026 15:00:00 +0000</lastBuildDate>
+    <lastBuildDate>Mon, 21 Dec 2026 07:00:00 +0000</lastBuildDate>
     <atom:link href="https://whoekage.github.io/rss.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Road to RSI #1: What Actually Happens When an Uncensored 30B MoE Runs Its Own RL Loop Overnight on One RTX 4090</title>
+      <link>https://whoekage.github.io/posts/road-to-rsi-01-zero-trust-4090.html</link>
+      <guid isPermaLink="true">https://whoekage.github.io/posts/road-to-rsi-01-zero-trust-4090.html</guid>
+      <pubDate>Mon, 21 Dec 2026 07:00:00 +0000</pubDate>
+      <description>An empirical field report from a single 24 GiB RTX 4090: zero-trust air-gapped Docker separation, constant-time 1-bit Split B + 0-bit sealed Split C evaluation, and the four failure modes caught across 537 Merkle-chained autonomous turns.</description>
+    </item>
     <item>
       <title>Silent Reward Poisoning in Code-RL: Two Public Dataset Defects and Three Reward-Grader Antipatterns</title>
       <link>https://whoekage.github.io/posts/code-rl-validator-poisoning.html</link>
